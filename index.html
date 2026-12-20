@@ -1,0 +1,5234 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080a11">
+<title>OFFMETA — Dota 2 Build Lab</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.js"></script>
+
+<style>
+:root{
+  --bg:#080a11;
+  --panel:rgba(22,25,39,.73);
+  --panel-light:rgba(255,255,255,.045);
+  --border:rgba(255,255,255,.095);
+  --border-hover:rgba(255,255,255,.21);
+  --text:#f1f3fa;
+  --muted:#929ab2;
+  --accent:#a991ff;
+  --accent-rgb:169,145,255;
+  --cyan:#60e8cd;
+  --gold:#efc477;
+  --red:#ff768f;
+  --green:#bded86;
+  --radius:23px;
+  --glass:blur(25px) saturate(175%);
+}
+
+*{box-sizing:border-box}
+
+html{
+  scroll-behavior:smooth;
+  color-scheme:dark;
+}
+
+body{
+  margin:0;
+  font-family:Manrope,sans-serif;
+  color:var(--text);
+  background:var(--bg);
+  min-height:100vh;
+  overflow-x:hidden;
+  font-size:14px;
+}
+
+body:before{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:-5;
+  background:
+    radial-gradient(ellipse at 10% 8%,#46287346,transparent 43%),
+    radial-gradient(ellipse at 93% 48%,#14515b35,transparent 40%),
+    radial-gradient(ellipse at 50% 100%,#311c4b38,transparent 50%),
+    #080a11;
+}
+
+body:after{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:-3;
+  pointer-events:none;
+  background-image:
+    linear-gradient(#ffffff025 1px,transparent 1px),
+    linear-gradient(90deg,#ffffff02 1px,transparent 1px);
+  background-size:75px 75px;
+  mask-image:linear-gradient(180deg,black,transparent 85%);
+}
+
+::-webkit-scrollbar{
+  width:7px;
+  height:7px;
+}
+
+::-webkit-scrollbar-track{
+  background:transparent;
+}
+
+::-webkit-scrollbar-thumb{
+  background:#a991ff45;
+  border-radius:10px;
+}
+
+::-webkit-scrollbar-thumb:hover{
+  background:var(--accent);
+}
+
+::selection{
+  background:#a991ff55;
+  color:white;
+}
+
+button,input,select,textarea{
+  font:inherit;
+  color:inherit;
+}
+
+button{
+  background:none;
+  border:none;
+  cursor:pointer;
+  transition:all .23s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+
+button:hover{
+  transform:translateY(-2px);
+}
+
+button:active{
+  transform:scale(.96);
+}
+
+button:disabled{
+  opacity:.45;
+  cursor:not-allowed;
+  transform:none;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+[tabindex]:focus-visible{
+  outline:2px solid var(--accent);
+  outline-offset:4px;
+}
+
+input,select{
+  background:#080b1670;
+  border:1px solid var(--border);
+  padding:13px 15px;
+  border-radius:13px;
+  outline:none;
+}
+
+input:focus,select:focus{
+  border-color:var(--accent);
+}
+
+input::placeholder{
+  color:#757e99;
+}
+
+select{
+  cursor:pointer;
+}
+
+option{
+  background:#191d2b;
+}
+
+a{
+  color:inherit;
+  text-decoration:none;
+}
+
+h1,h2,h3,h4,p{
+  margin:0;
+}
+
+h1,h2,h3,h4{
+  letter-spacing:-.04em;
+}
+
+p{
+  line-height:1.75;
+}
+
+svg.lucide{
+  width:18px;
+  height:18px;
+  stroke-width:1.8;
+  flex-shrink:0;
+}
+
+img{
+  display:block;
+}
+
+[hidden]{
+  display:none!important;
+}
+
+.flex{
+  display:flex;
+  align-items:center;
+}
+
+.between{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
+}
+
+.wrap{flex-wrap:wrap}
+.grow{flex:1;min-width:0}
+.g6{gap:6px}
+.g8{gap:8px}
+.g12{gap:12px}
+.g16{gap:16px}
+.g20{gap:20px}
+.mt10{margin-top:10px}
+.mt16{margin-top:16px}
+.mt24{margin-top:24px}
+.mt32{margin-top:32px}
+
+.muted{color:var(--muted)}
+.accent-text{color:var(--accent)}
+.cyan-text{color:var(--cyan)}
+.full{width:100%}
+
+.container{
+  max-width:1480px;
+  padding:0 48px;
+  margin:auto;
+}
+
+.glass{
+  background:
+    linear-gradient(135deg,#ffffff0a,#ffffff02),
+    var(--panel);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  backdrop-filter:var(--glass);
+  -webkit-backdrop-filter:var(--glass);
+  box-shadow:
+    inset 0 1px 0 #ffffff0d,
+    inset 0 -1px 0 #ffffff03,
+    0 15px 45px #00000020;
+}
+
+.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  padding:13px 19px;
+  min-height:45px;
+  border-radius:14px;
+  background:#ffffff0b;
+  border:1px solid var(--border);
+  font-size:13px;
+  font-weight:800;
+  white-space:nowrap;
+  backdrop-filter:blur(15px);
+  box-shadow:inset 0 1px 0 #ffffff0c;
+}
+
+.btn:hover{
+  background:#ffffff16;
+  border-color:var(--border-hover);
+}
+
+.btn.primary{
+  background:linear-gradient(125deg,#c2adff,#a58aff);
+  color:#150e27;
+  border-color:#e6ddff55;
+  box-shadow:
+    0 5px 25px #a991ff29,
+    inset 0 1px 0 #ffffff60;
+}
+
+.btn.primary:hover{
+  background:linear-gradient(125deg,#cfbdff,#b29cff);
+  box-shadow:0 8px 35px #a991ff50;
+}
+
+.btn.cyan{
+  background:linear-gradient(120deg,#82f3db,#52d9be);
+  color:#09221d;
+  border-color:#a9ffec66;
+  box-shadow:0 5px 25px #60e8cd26;
+}
+
+.btn.small{
+  padding:9px 13px;
+  min-height:36px;
+  font-size:12px;
+  border-radius:11px;
+}
+
+.btn.danger{
+  color:var(--red);
+  border-color:#ff768f40;
+}
+
+.icon-btn{
+  width:40px;
+  height:40px;
+  flex-shrink:0;
+  display:grid;
+  place-items:center;
+  background:#ffffff09;
+  border:1px solid var(--border);
+  border-radius:13px;
+  color:#b2b8cf;
+}
+
+.icon-btn:hover{
+  background:#ffffff16;
+  color:white;
+}
+
+.icon-btn.active{
+  background:#a991ff22;
+  color:var(--accent);
+  border-color:#a991ff55;
+}
+
+.icon-btn.liked{
+  color:#ff829e;
+  border-color:#ff829e50;
+  background:#ff829e18;
+}
+
+.icon-btn.liked svg{
+  fill:currentColor;
+}
+
+.tag{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:6px 10px;
+  border:1px solid var(--border);
+  background:#ffffff07;
+  font-size:11px;
+  font-weight:700;
+  border-radius:9px;
+  color:#c5cadd;
+}
+
+.tag svg.lucide{
+  width:14px;
+  height:14px;
+}
+
+.tag.purple{
+  color:#c1adff;
+  background:#a991ff13;
+  border-color:#a991ff33;
+}
+
+.tag.green{
+  color:var(--cyan);
+  background:#60e8cd13;
+  border-color:#60e8cd30;
+}
+
+.tag.gold{
+  color:var(--gold);
+  background:#efc47713;
+  border-color:#efc47730;
+}
+
+.tag.red{
+  color:#ff90a4;
+  background:#ff768f13;
+  border-color:#ff768f30;
+}
+
+.eyebrow{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  color:var(--accent);
+}
+
+.eyebrow svg.lucide{
+  width:15px;
+  height:15px;
+}
+
+/* BACKGROUND */
+
+#background{
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  z-index:-4;
+  pointer-events:none;
+}
+
+.orb{
+  position:fixed;
+  pointer-events:none;
+  z-index:-4;
+  border-radius:50%;
+  border:1px solid #ffffff0c;
+  background:
+    radial-gradient(circle at 28% 20%,#ffffff16,transparent 23%),
+    radial-gradient(circle at 77% 80%,var(--orb-color),transparent 70%),
+    #ffffff02;
+  box-shadow:
+    inset 5px 5px 30px #ffffff05,
+    inset -15px -20px 55px var(--orb-color);
+  animation:floatOrb 14s ease-in-out infinite alternate;
+  filter:blur(2px);
+  opacity:.6;
+}
+
+.orb.one{
+  --orb-color:#8157e121;
+  width:330px;
+  height:330px;
+  top:180px;
+  left:-140px;
+}
+
+.orb.two{
+  --orb-color:#36d8d219;
+  width:410px;
+  height:410px;
+  top:45%;
+  right:-190px;
+  animation-delay:-7s;
+}
+
+.orb.three{
+  --orb-color:#bf5bc91a;
+  width:210px;
+  height:210px;
+  bottom:-70px;
+  left:35%;
+  animation-delay:-4s;
+}
+
+@keyframes floatOrb{
+  from{transform:translate3d(0,0,0) rotate(0)}
+  to{transform:translate3d(35px,-55px,0) rotate(35deg)}
+}
+
+/* NAVIGATION */
+
+.top-shell{
+  position:sticky;
+  top:0;
+  padding:17px 0;
+  z-index:40;
+  background:linear-gradient(#080a11d0,transparent);
+}
+
+.header{
+  min-height:77px;
+  padding:13px 20px;
+  display:flex;
+  align-items:center;
+  gap:24px;
+  background-color:#131622d9;
+}
+
+.logo{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  text-align:left;
+  white-space:nowrap;
+  padding:0;
+}
+
+.logo-icon{
+  display:grid;
+  place-items:center;
+  width:44px;
+  height:44px;
+  border-radius:14px;
+  color:var(--accent);
+  background:linear-gradient(140deg,#b49bff25,#8070ce09);
+  border:1px solid #b49bff36;
+}
+
+.logo-icon svg{
+  width:30px;
+  height:30px;
+  filter:drop-shadow(0 0 8px #b49bff55);
+}
+
+.logo-name{
+  font-family:Space Grotesk,sans-serif;
+  font-size:23px;
+  font-weight:700;
+  line-height:1;
+  letter-spacing:1px;
+}
+
+.logo-name span{
+  color:var(--accent);
+}
+
+.logo-caption{
+  margin-top:5px;
+  font-size:9px;
+  color:var(--muted);
+  letter-spacing:2.8px;
+  font-weight:800;
+}
+
+nav{
+  display:flex;
+  align-items:center;
+  gap:5px;
+  flex:1;
+  justify-content:center;
+}
+
+.nav-button{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  font-size:13px;
+  font-weight:700;
+  padding:13px 17px;
+  border-radius:13px;
+  border:1px solid transparent;
+  color:var(--muted);
+  white-space:nowrap;
+}
+
+.nav-button:hover{
+  color:white;
+  background:#ffffff07;
+}
+
+.nav-button.active{
+  background:#a991ff13;
+  border-color:#a991ff28;
+  color:#c5b3ff;
+  box-shadow:inset 0 1px 0 #ffffff09;
+}
+
+.nav-button svg.lucide{
+  width:17px;
+  height:17px;
+}
+
+.search-box{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  border-radius:13px;
+  padding:0 12px;
+  border:1px solid var(--border);
+  background:#07091445;
+  color:var(--muted);
+  width:200px;
+}
+
+.search-box input{
+  border:0;
+  outline:0;
+  background:none;
+  width:100%;
+  min-width:0;
+  padding:13px 0;
+  font-size:12px;
+}
+
+.search-box:focus-within{
+  border-color:#a991ff75;
+}
+
+.search-box kbd{
+  font-size:10px;
+  border:1px solid var(--border);
+  border-radius:6px;
+  padding:3px 6px;
+}
+
+.favorite-header{
+  position:relative;
+}
+
+.favorite-count{
+  position:absolute;
+  min-width:17px;
+  height:17px;
+  display:grid;
+  place-items:center;
+  padding:0 4px;
+  top:-5px;
+  right:-5px;
+  border-radius:20px;
+  color:#160d25;
+  background:var(--accent);
+  font-size:10px;
+  font-weight:800;
+}
+
+#app{
+  min-height:75vh;
+  padding-top:10px;
+}
+
+.screen{
+  animation:screenIn .4s ease both;
+}
+
+@keyframes screenIn{
+  from{opacity:0;transform:translateY(15px)}
+  to{opacity:1;transform:none}
+}
+
+/* HERO */
+
+.featured{
+  min-height:418px;
+  padding:48px 55px;
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  border-radius:31px;
+  border:1px solid #ffffff18;
+  background:#151328;
+  display:flex;
+  align-items:center;
+  box-shadow:0 20px 75px #00000027;
+}
+
+.featured-bg{
+  position:absolute;
+  inset:0;
+  z-index:-4;
+  background:
+    radial-gradient(ellipse at 78% 38%,var(--hero-color),transparent 60%),
+    linear-gradient(110deg,#16152a,#121524 65%,#0c1922);
+}
+
+.featured-grid{
+  position:absolute;
+  inset:0;
+  z-index:-3;
+  opacity:.25;
+  background-image:
+    linear-gradient(#ffffff0b 1px,transparent 1px),
+    linear-gradient(90deg,#ffffff0b 1px,transparent 1px);
+  background-size:50px 50px;
+  mask-image:linear-gradient(90deg,transparent,black);
+}
+
+.featured-art{
+  position:absolute;
+  right:0;
+  top:0;
+  bottom:0;
+  width:65%;
+  z-index:-2;
+  overflow:hidden;
+}
+
+.featured-art img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center 33%;
+  mask-image:linear-gradient(90deg,transparent,black 33%,black 100%);
+  filter:saturate(1.12) contrast(1.03);
+  animation:heroZoom 13s ease-in-out alternate infinite;
+}
+
+@keyframes heroZoom{
+  from{transform:scale(1.02)}
+  to{transform:scale(1.09)}
+}
+
+.featured-shade{
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  background:
+    linear-gradient(90deg,#121426 0%,#131528ef 26%,#14162980 49%,transparent 80%),
+    linear-gradient(0deg,#101221a0,transparent 45%);
+}
+
+.featured-content{
+  max-width:610px;
+}
+
+.featured-label{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  background:#b39cfe14;
+  border:1px solid #b39cfe36;
+  color:#c8baff;
+  padding:8px 15px;
+  border-radius:30px;
+  font-size:11px;
+  text-transform:uppercase;
+  letter-spacing:1.5px;
+  font-weight:800;
+}
+
+.featured-label svg.lucide{
+  width:15px;
+  height:15px;
+}
+
+.featured h1{
+  font-size:clamp(42px,5.3vw,78px);
+  font-weight:800;
+  letter-spacing:-4px;
+  line-height:1.02;
+  margin:19px 0 16px;
+}
+
+.featured h1 span{
+  background:linear-gradient(100deg,#e7dfff,#b6a0ff 45%,#87e5e6);
+  background-clip:text;
+  -webkit-background-clip:text;
+  color:transparent;
+}
+
+.featured-content p{
+  max-width:440px;
+  font-size:14px;
+  color:#bdc2d8;
+}
+
+.featured-items{
+  display:flex;
+  gap:8px;
+  margin:22px 0;
+  flex-wrap:wrap;
+}
+
+.featured-actions{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+}
+
+.featured-actions .btn{
+  min-height:49px;
+  padding:14px 23px;
+}
+
+.featured-controls{
+  position:absolute;
+  bottom:25px;
+  right:27px;
+  display:flex;
+  align-items:center;
+  gap:9px;
+}
+
+.featured-controls .icon-btn{
+  background:#0e10287d;
+  backdrop-filter:blur(15px);
+  border-color:#ffffff29;
+  color:white;
+}
+
+.slide-dots{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  margin-right:10px;
+}
+
+.slide-dots button{
+  width:7px;
+  height:7px;
+  border-radius:10px;
+  background:#ffffff45;
+  padding:0;
+}
+
+.slide-dots button.active{
+  width:25px;
+  background:#fff;
+}
+
+.featured-number{
+  position:absolute;
+  top:27px;
+  right:30px;
+  color:#ffffffb0;
+  font-family:Space Grotesk,sans-serif;
+  letter-spacing:3px;
+  font-size:12px;
+}
+
+.featured-number:before{
+  content:"";
+  display:inline-block;
+  width:30px;
+  height:1px;
+  background:#ffffff55;
+  vertical-align:middle;
+  margin-right:10px;
+}
+
+/* ITEMS */
+
+.item{
+  position:relative;
+  width:49px;
+  height:37px;
+  border:1px solid #ffffff29;
+  border-radius:9px;
+  flex-shrink:0;
+  overflow:hidden;
+  background:linear-gradient(135deg,#363952,#171c2d);
+  box-shadow:
+    0 5px 12px #00000035,
+    inset 0 1px 0 #ffffff20;
+  transition:transform .2s,border-color .2s,box-shadow .2s;
+  display:grid;
+  place-items:center;
+}
+
+.item img{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  z-index:1;
+}
+
+.item:hover{
+  transform:translateY(-5px) scale(1.08);
+  border-color:#b9a6ff99;
+  box-shadow:0 6px 20px #b49bff30;
+  z-index:5;
+}
+
+.item-fallback{
+  font-family:Space Grotesk,sans-serif;
+  font-size:12px;
+  font-weight:700;
+  color:#c6b9f9;
+}
+
+.featured-items .item{
+  width:57px;
+  height:43px;
+  border-radius:10px;
+}
+
+#tooltip{
+  position:fixed;
+  z-index:200;
+  max-width:240px;
+  padding:11px 14px;
+  display:none;
+  background:#171c2df5;
+  border:1px solid #ffffff22;
+  border-radius:12px;
+  font-size:12px;
+  color:#eef0ff;
+  pointer-events:none;
+  box-shadow:0 10px 35px #00000060;
+}
+
+#tooltip strong{
+  display:block;
+  margin-bottom:3px;
+}
+
+#tooltip small{
+  color:#a4adca;
+  font-size:11px;
+}
+
+/* CATALOG */
+
+.section-heading{
+  margin:36px 0 22px;
+}
+
+.section-heading h2{
+  font-size:30px;
+  line-height:1.3;
+  font-weight:800;
+}
+
+.section-heading p{
+  margin-top:6px;
+  color:var(--muted);
+  font-size:13px;
+}
+
+.count{
+  color:var(--accent);
+  background:#af96ff13;
+  border:1px solid #af96ff25;
+  padding:5px 10px;
+  border-radius:10px;
+  font-size:13px;
+  letter-spacing:0;
+}
+
+.tabs{
+  display:flex;
+  align-items:center;
+  gap:4px;
+  padding:5px;
+  background:#ffffff04;
+  border:1px solid var(--border);
+  border-radius:15px;
+  overflow:auto;
+  scrollbar-width:none;
+}
+
+.tabs::-webkit-scrollbar{
+  display:none;
+}
+
+.tab{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:7px;
+  font-size:12px;
+  font-weight:700;
+  padding:11px 15px;
+  color:var(--muted);
+  white-space:nowrap;
+  border-radius:11px;
+  border:1px solid transparent;
+}
+
+.tab:hover{
+  color:white;
+  background:#ffffff07;
+}
+
+.tab.active{
+  background:#a991ff17;
+  color:#c2b1ff;
+  border-color:#a991ff30;
+}
+
+.tab svg.lucide{
+  width:15px;
+  height:15px;
+}
+
+.toolbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
+  margin-bottom:23px;
+  flex-wrap:wrap;
+}
+
+.select-wrap{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  background:#ffffff04;
+  padding:0 13px;
+  border:1px solid var(--border);
+  border-radius:14px;
+  color:var(--muted);
+}
+
+.select-wrap select{
+  background:none;
+  border:0;
+  font-size:12px;
+  padding:13px 0;
+  outline:none;
+  font-weight:700;
+  color:#cdd1e3;
+}
+
+.select-wrap svg.lucide{
+  width:16px;
+  height:16px;
+}
+
+.build-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:21px;
+  perspective:1700px;
+}
+
+.build-card{
+  position:relative;
+  border-radius:23px;
+  overflow:hidden;
+  min-width:0;
+  background:
+    linear-gradient(145deg,#ffffff08,#ffffff01),
+    rgba(20,23,36,.84);
+  border:1px solid var(--border);
+  box-shadow:
+    inset 0 1px 0 #ffffff0b,
+    0 15px 35px #00000020;
+  backdrop-filter:blur(20px);
+  transition:
+    transform .25s,
+    border-color .3s,
+    box-shadow .3s;
+  cursor:pointer;
+}
+
+.build-card:hover{
+  border-color:#a991ff60;
+  box-shadow:
+    0 25px 60px #00000045,
+    0 0 30px #a991ff0c;
+}
+
+.build-card:after{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:
+    radial-gradient(
+      350px circle at var(--mx,50%) var(--my,0%),
+      #ffffff14,
+      transparent
+    );
+  opacity:0;
+  transition:opacity .25s;
+}
+
+.build-card:hover:after{
+  opacity:1;
+}
+
+.build-cover{
+  height:213px;
+  position:relative;
+  overflow:hidden;
+  isolation:isolate;
+  background:
+    radial-gradient(ellipse at 70% 45%,var(--hero-color),transparent 70%),
+    #161c2f;
+}
+
+.build-cover>img{
+  width:100%;
+  height:100%;
+  position:absolute;
+  inset:0;
+  object-fit:cover;
+  object-position:center 32%;
+  transition:transform .75s ease;
+}
+
+.build-card:hover .build-cover>img{
+  transform:scale(1.075);
+}
+
+.build-cover:after{
+  content:"";
+  z-index:1;
+  position:absolute;
+  inset:0;
+  background:
+    linear-gradient(180deg,#080b1460,transparent 35%,transparent 47%,#10131eea 100%),
+    linear-gradient(90deg,#080b1424,transparent 70%);
+}
+
+.build-cover-top{
+  position:absolute;
+  top:16px;
+  left:16px;
+  right:16px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  z-index:3;
+}
+
+.build-cover-top .icon-btn{
+  background:#0c0f1da0;
+  backdrop-filter:blur(15px);
+  width:36px;
+  height:36px;
+  border-radius:12px;
+  color:#e9ebf5;
+}
+
+.build-cover-top .icon-btn.liked{
+  color:#ff8fa6;
+  background:#5e243aaa;
+}
+
+.role-badge{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  font-size:11px;
+  font-weight:800;
+  border:1px solid #ffffff25;
+  padding:8px 11px;
+  border-radius:10px;
+  background:#0f1220a8;
+  backdrop-filter:blur(15px);
+}
+
+.role-badge svg.lucide{
+  width:14px;
+  height:14px;
+  color:#c1afff;
+}
+
+.cover-hero{
+  position:absolute;
+  left:19px;
+  bottom:16px;
+  z-index:2;
+}
+
+.cover-hero h3{
+  font-family:Space Grotesk,sans-serif;
+  font-size:27px;
+  color:white;
+  letter-spacing:-.7px;
+  text-shadow:0 3px 13px #00000070;
+}
+
+.cover-hero small{
+  font-size:10px;
+  letter-spacing:1.3px;
+  font-weight:700;
+  color:#b8bfd5;
+  text-transform:uppercase;
+}
+
+.build-body{
+  padding:19px 20px 18px;
+}
+
+.build-body h3{
+  font-size:19px;
+  letter-spacing:-.5px;
+  font-weight:800;
+}
+
+.build-body p{
+  font-size:12px;
+  color:var(--muted);
+  margin-top:8px;
+  min-height:43px;
+  display:-webkit-box;
+  -webkit-line-clamp:2;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+}
+
+.build-tags{
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px;
+  margin-top:15px;
+}
+
+.card-items{
+  display:grid;
+  grid-template-columns:repeat(6,minmax(0,1fr));
+  gap:7px;
+  margin-top:19px;
+}
+
+.card-items .item{
+  width:100%;
+  height:auto;
+  aspect-ratio:1.33;
+}
+
+.build-bottom{
+  padding-top:16px;
+  margin-top:19px;
+  border-top:1px solid #ffffff0c;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+
+.difficulty{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:11px;
+  color:var(--muted);
+}
+
+.bars{
+  display:flex;
+  align-items:end;
+  gap:3px;
+  height:17px;
+}
+
+.bars i{
+  display:block;
+  width:4px;
+  border-radius:3px;
+  background:#ffffff18;
+}
+
+.bars i:nth-child(1){height:6px}
+.bars i:nth-child(2){height:11px}
+.bars i:nth-child(3){height:16px}
+
+.d1 .bars i:nth-child(1){background:var(--cyan)}
+.d2 .bars i:nth-child(-n+2){background:var(--gold)}
+.d3 .bars i{background:var(--red)}
+
+.empty{
+  padding:65px 25px;
+  grid-column:1/-1;
+  text-align:center;
+}
+
+.empty>svg.lucide{
+  color:var(--accent);
+  width:48px;
+  height:48px;
+  margin-bottom:16px;
+}
+
+.empty h3{
+  font-size:23px;
+}
+
+.empty p{
+  margin:9px 0 20px;
+  color:var(--muted);
+}
+
+/* RANDOM */
+
+.page-intro{
+  margin:25px 0 30px;
+}
+
+.page-intro h1{
+  font-size:clamp(34px,4.2vw,56px);
+  margin:10px 0;
+  line-height:1.15;
+}
+
+.page-intro h1 span{
+  color:var(--accent);
+}
+
+.page-intro p{
+  font-size:14px;
+  color:var(--muted);
+}
+
+.generator{
+  padding:28px;
+  position:relative;
+  overflow:hidden;
+}
+
+.generator:before{
+  content:"";
+  position:absolute;
+  height:350px;
+  width:350px;
+  border-radius:50%;
+  background:#a991ff0e;
+  filter:blur(80px);
+  right:-100px;
+  top:-100px;
+  pointer-events:none;
+}
+
+.generator-options{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
+  flex-wrap:wrap;
+  margin-bottom:22px;
+}
+
+.mode-description{
+  color:var(--muted);
+  font-size:12px;
+  margin-bottom:20px;
+}
+
+.random-layout{
+  display:grid;
+  grid-template-columns:350px minmax(0,1fr);
+  gap:24px;
+}
+
+.random-hero{
+  border:1px solid var(--border);
+  border-radius:20px;
+  min-height:340px;
+  position:relative;
+  overflow:hidden;
+  background:
+    radial-gradient(ellipse at center,var(--hero-color),transparent),
+    #0e1221;
+}
+
+.random-hero img{
+  position:absolute;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center;
+}
+
+.random-hero:after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(0deg,#0d1122 0%,#0d112290 25%,transparent 75%);
+}
+
+.random-hero-info{
+  position:absolute;
+  z-index:2;
+  left:23px;
+  bottom:22px;
+  right:20px;
+}
+
+.random-hero-info h2{
+  font:700 34px Space Grotesk,sans-serif;
+  letter-spacing:-1px;
+  margin:7px 0;
+}
+
+.random-hero>.icon-btn{
+  position:absolute;
+  z-index:4;
+  top:15px;
+  right:15px;
+  background:#0e1124a0;
+  backdrop-filter:blur(15px);
+}
+
+.random-hero>.icon-btn.active{
+  background:#937aef45;
+}
+
+.random-main{
+  background:#080b141f;
+  border:1px solid var(--border);
+  border-radius:20px;
+  padding:23px;
+}
+
+.random-main h3{
+  font-size:23px;
+}
+
+.random-slots{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:13px;
+  margin-top:19px;
+}
+
+.random-slot{
+  position:relative;
+  background:#ffffff04;
+  border:1px solid var(--border);
+  border-radius:16px;
+  min-width:0;
+  padding:13px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:9px;
+  transition:.25s;
+  cursor:pointer;
+}
+
+.random-slot:hover{
+  border-color:#a991ff60;
+  background:#a991ff0c;
+}
+
+.random-slot.locked{
+  border-color:#60e8cd62;
+  background:#60e8cd09;
+}
+
+.random-slot .item{
+  width:79px;
+  height:59px;
+  border-radius:12px;
+}
+
+.random-slot strong{
+  display:block;
+  width:100%;
+  text-align:center;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  font-size:12px;
+}
+
+.random-slot .slot-lock{
+  position:absolute;
+  top:8px;
+  right:8px;
+  display:grid;
+  place-items:center;
+  border-radius:9px;
+  width:27px;
+  height:27px;
+  color:#9fa7c5;
+  background:#111623c9;
+  z-index:3;
+}
+
+.slot-lock svg.lucide{
+  width:14px;
+  height:14px;
+}
+
+.random-slot.locked .slot-lock{
+  color:var(--cyan);
+}
+
+.slot-index{
+  position:absolute;
+  top:9px;
+  left:10px;
+  color:#686f8d;
+  font:700 11px Space Grotesk;
+}
+
+.rolling .random-slot:not(.locked) .item,
+.rolling .random-hero:not(.locked) img{
+  animation:rolling .13s ease-in-out infinite alternate;
+}
+
+@keyframes rolling{
+  from{transform:translateY(-3px);filter:blur(1px)}
+  to{transform:translateY(3px);filter:blur(2px)}
+}
+
+.generator-actions{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:12px;
+  margin-top:25px;
+  flex-wrap:wrap;
+}
+
+.generate-btn{
+  min-width:270px;
+  min-height:56px;
+  font-size:15px;
+}
+
+.generate-btn svg.lucide{
+  width:22px;
+  height:22px;
+}
+
+.generator-info{
+  text-align:center;
+  color:var(--muted);
+  margin-top:17px;
+  font-size:12px;
+}
+
+.history-list{
+  display:grid;
+  gap:12px;
+}
+
+.history-row{
+  display:flex;
+  align-items:center;
+  gap:17px;
+  padding:15px 18px;
+  border-radius:18px;
+}
+
+.history-hero{
+  width:80px;
+  height:53px;
+  border-radius:11px;
+  object-fit:cover;
+}
+
+.history-row h3{
+  font-size:16px;
+  margin-bottom:3px;
+}
+
+.history-row small{
+  color:var(--muted);
+  font-size:11px;
+}
+
+.history-items{
+  display:flex;
+  gap:6px;
+}
+
+.history-items .item{
+  width:43px;
+  height:32px;
+}
+
+/* TIER LIST */
+
+.notice{
+  display:flex;
+  align-items:flex-start;
+  gap:12px;
+  padding:16px 19px;
+  border-radius:16px;
+  background:#a991ff0a;
+  border:1px solid #a991ff24;
+  color:#b5bdd6;
+  font-size:12px;
+  line-height:1.75;
+}
+
+.notice svg.lucide{
+  color:var(--accent);
+  margin-top:2px;
+}
+
+.tier-board{
+  overflow:hidden;
+  padding:12px;
+}
+
+.tier-row{
+  display:grid;
+  grid-template-columns:105px 1fr;
+  min-height:125px;
+  border-radius:16px;
+  margin-bottom:10px;
+  overflow:hidden;
+  border:1px solid #ffffff0b;
+  background:#090e182e;
+  transition:background .25s,border-color .25s;
+}
+
+.tier-row:last-child{
+  margin-bottom:0;
+}
+
+.tier-row.dragover{
+  background:#a991ff16;
+  border-color:#a991ff90;
+}
+
+.tier-label{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  gap:6px;
+  background:
+    linear-gradient(135deg,color-mix(in srgb,var(--tier) 18%,transparent),transparent);
+  border-right:1px solid color-mix(in srgb,var(--tier) 25%,transparent);
+}
+
+.tier-label strong{
+  font-family:Space Grotesk,sans-serif;
+  font-size:37px;
+  font-weight:700;
+  color:var(--tier);
+  line-height:1;
+  text-shadow:0 0 22px color-mix(in srgb,var(--tier) 35%,transparent);
+}
+
+.tier-label small{
+  color:var(--tier);
+  font-size:10px;
+  opacity:.8;
+}
+
+.tier-heroes{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  padding:14px;
+  gap:11px;
+  min-height:105px;
+}
+
+.tier-hero{
+  width:104px;
+  border:1px solid #ffffff16;
+  border-radius:12px;
+  background:#ffffff05;
+  overflow:hidden;
+  cursor:grab;
+  padding:0;
+  text-align:left;
+  position:relative;
+  transition:.2s;
+}
+
+.tier-hero:hover{
+  border-color:var(--tier);
+  box-shadow:0 0 18px color-mix(in srgb,var(--tier) 20%,transparent);
+  transform:translateY(-4px);
+}
+
+.tier-hero.dragging{
+  opacity:.3;
+}
+
+.tier-hero img{
+  width:100%;
+  height:59px;
+  object-fit:cover;
+}
+
+.tier-hero span{
+  display:block;
+  padding:7px 6px;
+  font-size:10px;
+  font-weight:700;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  text-align:center;
+}
+
+.tier-empty{
+  color:#737d9a;
+  font-size:12px;
+}
+
+.tier-summary{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:17px;
+  margin-bottom:22px;
+}
+
+.tier-stat{
+  padding:22px;
+}
+
+.tier-stat h3{
+  font:700 32px Space Grotesk,sans-serif;
+  margin:10px 0 5px;
+}
+
+.tier-stat small{
+  color:var(--muted);
+}
+
+.tier-stat>svg.lucide{
+  color:var(--accent);
+  width:23px;
+  height:23px;
+}
+
+/* MODALS */
+
+dialog{
+  color:var(--text);
+  padding:0;
+  width:min(940px,calc(100% - 30px));
+  border:1px solid #ffffff20;
+  border-radius:27px;
+  max-height:91dvh;
+  overflow:auto;
+  background:
+    linear-gradient(135deg,#24283bef,#121522fa);
+  backdrop-filter:blur(32px) saturate(180%);
+  box-shadow:
+    0 40px 130px #00000080,
+    inset 0 1px 0 #ffffff15;
+}
+
+dialog[open]{
+  animation:modalIn .28s ease both;
+}
+
+dialog::backdrop{
+  background:#04060ec9;
+  backdrop-filter:blur(10px);
+}
+
+@keyframes modalIn{
+  from{opacity:0;transform:translateY(12px) scale(.97)}
+  to{opacity:1;transform:none}
+}
+
+.modal-header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
+  padding:19px 24px;
+  border-bottom:1px solid var(--border);
+  position:sticky;
+  top:0;
+  z-index:10;
+  background:#171a2bed;
+  backdrop-filter:blur(20px);
+}
+
+.modal-header h2{
+  font-size:23px;
+}
+
+.modal-body{
+  padding:25px;
+}
+
+.modal-hero{
+  display:grid;
+  grid-template-columns:300px 1fr;
+  gap:22px;
+  align-items:center;
+}
+
+.modal-hero img{
+  width:100%;
+  height:195px;
+  border-radius:19px;
+  object-fit:cover;
+  border:1px solid var(--border);
+}
+
+.modal-hero h2{
+  font:700 31px Space Grotesk,sans-serif;
+  margin-bottom:10px;
+}
+
+.modal-hero p{
+  color:#bec4d9;
+  font-size:13px;
+  margin-top:13px;
+}
+
+.modal-section{
+  margin-top:24px;
+  padding-top:23px;
+  border-top:1px solid var(--border);
+}
+
+.modal-section h3{
+  font-size:19px;
+  margin-bottom:15px;
+}
+
+.purchase-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:12px;
+}
+
+.purchase-box{
+  border:1px solid var(--border);
+  padding:15px;
+  background:#ffffff04;
+  border-radius:15px;
+}
+
+.purchase-box h4{
+  font-size:13px;
+  margin-bottom:13px;
+  color:#bfc5dc;
+  letter-spacing:0;
+}
+
+.purchase-box .item{
+  width:52px;
+  height:39px;
+}
+
+.strategy-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:13px;
+}
+
+.strategy{
+  padding:16px;
+  border:1px solid var(--border);
+  background:#ffffff04;
+  border-radius:15px;
+}
+
+.strategy h4{
+  font-size:15px;
+  margin-bottom:8px;
+  color:var(--accent);
+}
+
+.strategy p{
+  font-size:12px;
+  line-height:1.8;
+  color:#bbc2d9;
+}
+
+.skill-row{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+}
+
+.skill-level{
+  display:flex;
+  align-items:center;
+  flex-direction:column;
+  gap:7px;
+}
+
+.skill-key{
+  display:grid;
+  place-items:center;
+  width:42px;
+  height:42px;
+  border-radius:11px;
+  background:#a991ff15;
+  border:1px solid #a991ff30;
+  color:#bca9ff;
+  font:700 18px Space Grotesk,sans-serif;
+}
+
+.skill-key.W{
+  background:#60e8cd13;
+  border-color:#60e8cd30;
+  color:var(--cyan);
+}
+
+.skill-key.E{
+  background:#efc47713;
+  border-color:#efc47730;
+  color:var(--gold);
+}
+
+.skill-key.R{
+  background:#ff768f13;
+  border-color:#ff768f30;
+  color:var(--red);
+}
+
+.skill-level small{
+  font-size:10px;
+  color:var(--muted);
+}
+
+.pro-con{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:15px;
+}
+
+.pro-con>div{
+  padding:17px;
+  border-radius:15px;
+  border:1px solid var(--border);
+}
+
+.pro-con h4{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  font-size:15px;
+  margin-bottom:10px;
+}
+
+.pro-con p{
+  color:#bac1d9;
+  font-size:12px;
+}
+
+.pro-con .pros{
+  background:#60e8cd05;
+  border-color:#60e8cd20;
+}
+
+.pro-con .cons{
+  background:#ff768f05;
+  border-color:#ff768f20;
+}
+
+.tier-picker{
+  display:grid;
+  grid-template-columns:repeat(6,1fr);
+  gap:10px;
+}
+
+.tier-picker button{
+  min-height:65px;
+  border-radius:13px;
+  font:700 23px Space Grotesk,sans-serif;
+  color:var(--tier);
+  border:1px solid color-mix(in srgb,var(--tier) 30%,transparent);
+  background:color-mix(in srgb,var(--tier) 9%,transparent);
+}
+
+.tier-picker button.selected{
+  border-color:var(--tier);
+}
+
+#toasts{
+  position:fixed;
+  bottom:28px;
+  right:25px;
+  z-index:100;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  max-width:min(370px,calc(100vw - 32px));
+  pointer-events:none;
+}
+
+.toast{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:15px 18px;
+  border:1px solid #ffffff20;
+  border-radius:16px;
+  background:#1b2134f5;
+  backdrop-filter:blur(25px);
+  box-shadow:0 15px 50px #00000055;
+  font-weight:600;
+  font-size:13px;
+  animation:modalIn .3s ease both;
+  transition:opacity .3s;
+}
+
+.toast svg.lucide{
+  color:var(--cyan);
+}
+
+.toast.error svg.lucide{
+  color:var(--red);
+}
+
+.footer{
+  margin:50px 0 100px;
+  padding-top:23px;
+  border-top:1px solid var(--border);
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.8;
+}
+
+.footer strong{
+  color:#b4bdd5;
+}
+
+.dock{
+  display:none;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:1250px){
+  .container{padding:0 32px}
+  .header{gap:16px}
+  .nav-button{padding:12px 13px;font-size:12px}
+  .search-box{width:170px}
+  .build-cover{height:195px}
+  .build-grid{gap:17px}
+  .build-body{padding:17px}
+}
+
+@media(max-width:1080px){
+  .nav-button svg.lucide{display:none}
+  .header{gap:13px;padding:12px 15px}
+  .logo-name{font-size:20px}
+  .logo-caption{font-size:8px}
+  .search-box{width:160px}
+  .featured{padding:40px;min-height:390px}
+  .featured h1{font-size:60px}
+  .build-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .build-cover{height:225px}
+  .random-layout{grid-template-columns:290px minmax(0,1fr)}
+  .random-main{padding:17px}
+  .random-slots{gap:10px}
+}
+
+@media(max-width:900px){
+  nav{display:none}
+  .search-box{margin-left:auto;width:260px}
+  .header{min-height:67px}
+  .featured-art{width:75%;right:-12%}
+  .featured-shade{
+    background:linear-gradient(90deg,#121426,#131528b0 53%,#14162920);
+  }
+  .featured-content p{max-width:360px}
+  .featured h1{font-size:55px}
+  .random-layout{grid-template-columns:1fr}
+  .random-hero{min-height:310px}
+  .random-hero img{object-position:center 35%}
+  .random-slots{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .history-row{flex-wrap:wrap}
+  .history-items{order:3;width:100%}
+  .modal-hero{grid-template-columns:235px 1fr}
+  .purchase-grid{grid-template-columns:1fr}
+  .strategy-grid{grid-template-columns:1fr}
+
+  .dock{
+    position:fixed;
+    display:flex;
+    bottom:17px;
+    left:50%;
+    transform:translateX(-50%);
+    padding:8px;
+    gap:5px;
+    background:#191d2edb;
+    backdrop-filter:blur(30px) saturate(180%);
+    border:1px solid #ffffff21;
+    border-radius:22px;
+    width:max-content;
+    max-width:calc(100vw - 25px);
+    z-index:35;
+    box-shadow:0 15px 60px #00000055;
+  }
+
+  .dock button{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:4px;
+    min-width:95px;
+    padding:11px 17px;
+    color:var(--muted);
+    font-size:10px;
+    font-weight:700;
+    border-radius:15px;
+  }
+
+  .dock button.active{
+    background:#a991ff18;
+    color:var(--accent);
+  }
+
+  .dock button svg.lucide{
+    width:21px;
+    height:21px;
+  }
+
+  #toasts{bottom:100px}
+}
+
+@media(max-width:600px){
+  .container{padding:0 15px}
+  .top-shell{padding:10px 0}
+  .header{min-height:62px;padding:10px;gap:10px;border-radius:18px}
+  .logo{gap:8px}
+  .logo-icon{width:36px;height:36px;border-radius:12px}
+  .logo-icon svg{width:25px;height:25px}
+  .logo-name{font-size:16px}
+  .logo-caption{font-size:7px;letter-spacing:1.6px}
+  .search-box{flex:1;width:auto;min-width:0;padding:0 9px}
+  .search-box input{font-size:11px}
+  .search-box kbd{display:none}
+  .search-box svg.lucide{width:15px}
+  .favorite-header{width:36px;height:36px}
+  #app{padding-top:5px}
+
+  .featured{
+    align-items:flex-end;
+    min-height:500px;
+    padding:24px 21px 69px;
+    border-radius:24px;
+  }
+
+  .featured-art{
+    width:115%;
+    height:72%;
+    top:0;
+    right:-12%;
+  }
+
+  .featured-art img{
+    mask-image:none;
+    object-position:center;
+  }
+
+  .featured-shade{
+    background:linear-gradient(0deg,#111426 15%,#111426e5 38%,#11142612 100%);
+  }
+
+  .featured h1{
+    font-size:44px;
+    letter-spacing:-2px;
+    margin:14px 0;
+  }
+
+  .featured-content{width:100%}
+  .featured-content p{font-size:12px}
+  .featured-label{font-size:10px;padding:7px 12px}
+  .featured-items{gap:6px;margin:17px 0;flex-wrap:nowrap}
+  .featured-items .item{width:calc((100% - 30px)/6);height:auto;aspect-ratio:1.33}
+  .featured-actions{gap:8px}
+  .featured-actions .btn{font-size:12px;min-height:43px;padding:11px 14px}
+  .featured-controls{right:17px;bottom:16px}
+  .featured-controls .icon-btn{width:34px;height:34px;border-radius:10px}
+  .featured-number{right:20px;top:20px}
+
+  .section-heading{margin:28px 0 18px}
+  .section-heading h2{font-size:24px}
+  .section-heading p{font-size:12px}
+  .section-heading .btn.compact-mobile{font-size:0;padding:11px}
+  .section-heading .btn.compact-mobile svg.lucide{width:18px;height:18px}
+  .toolbar{gap:10px}
+  .toolbar .tabs{width:100%}
+  .tab{padding:10px 13px}
+  .filter-selects{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:8px}
+  .select-wrap{min-width:0;padding:0 10px}
+  .select-wrap select{min-width:0;width:100%;font-size:11px}
+  .build-grid{grid-template-columns:1fr}
+  .build-cover{height:215px}
+  .build-body{padding:18px}
+  .build-body h3{font-size:20px}
+  .build-body p{min-height:auto}
+  .build-card{border-radius:20px}
+
+  .page-intro{margin:15px 0 23px}
+  .page-intro h1{font-size:35px}
+  .page-intro p{font-size:13px}
+
+  .generator{padding:15px}
+  .generator-options{align-items:stretch;gap:12px}
+  .generator-options .tabs{width:100%}
+  .generator-options .select-wrap{width:100%}
+  .random-layout{gap:15px}
+  .random-hero{min-height:260px}
+  .random-main{padding:15px}
+  .random-main h3{font-size:19px}
+  .random-slots{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .random-slot{padding:14px 9px}
+  .random-slot strong{font-size:11px}
+  .random-slot .item{width:73px;height:55px}
+  .generator-actions{gap:9px}
+  .generate-btn{width:100%;min-width:0}
+  .history-row{gap:12px;padding:13px}
+  .history-hero{width:65px;height:47px}
+  .history-items{gap:6px}
+  .history-items .item{width:calc((100% - 30px)/6);height:auto;aspect-ratio:1.33}
+
+  .tier-summary{grid-template-columns:repeat(3,1fr);gap:8px}
+  .tier-stat{padding:13px}
+  .tier-stat h3{font-size:23px}
+  .tier-stat small{font-size:10px}
+  .tier-board{padding:7px}
+  .tier-row{grid-template-columns:55px 1fr;min-height:90px;border-radius:12px}
+  .tier-label strong{font-size:25px}
+  .tier-label small{font-size:9px}
+  .tier-heroes{padding:8px;gap:7px;min-height:86px}
+  .tier-hero{width:calc((100% - 14px)/3);border-radius:9px}
+  .tier-hero img{height:auto;aspect-ratio:1.77}
+  .tier-hero span{font-size:9px;padding:6px 3px}
+  .tier-picker{grid-template-columns:repeat(3,1fr)}
+
+  .modal-header{padding:16px}
+  .modal-header h2{font-size:19px}
+  .modal-body{padding:17px}
+  .modal-hero{grid-template-columns:1fr}
+  .modal-hero img{height:180px}
+  .modal-hero h2{font-size:27px}
+  .pro-con{grid-template-columns:1fr}
+  .skill-key{width:35px;height:35px;font-size:16px}
+
+  .dock button{min-width:82px;padding:10px 13px}
+  .footer{margin-bottom:120px}
+  #toasts{right:15px}
+}
+
+@media(prefers-reduced-motion:reduce){
+  *,*:before,*:after{
+    animation-duration:.01ms!important;
+    transition-duration:.01ms!important;
+    scroll-behavior:auto!important;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="background" aria-hidden="true"></canvas>
+
+<div class="orb one"></div>
+<div class="orb two"></div>
+<div class="orb three"></div>
+
+<div class="top-shell">
+  <div class="container">
+    <header class="header glass">
+
+      <button class="logo" data-nav="builds">
+        <div class="logo-icon">
+          <svg viewBox="0 0 40 40" fill="none">
+            <path d="M22 3 7 22h11l-2 15 17-22H22l2-12Z"
+              fill="currentColor" opacity=".22"/>
+            <path d="M22 3 7 22h11l-2 15 17-22H22l2-12Z"
+              stroke="currentColor" stroke-width="2.4"
+              stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="logo-name">OFF<span>META</span></div>
+          <div class="logo-caption">DOTA 2 · BUILD LAB</div>
+        </div>
+      </button>
+
+      <nav id="navigation"></nav>
+
+      <label class="search-box">
+        <i data-lucide="search"></i>
+        <input type="search" id="search" placeholder="Найти героя..." aria-label="Поиск героя">
+        <kbd>/</kbd>
+      </label>
+
+      <button class="icon-btn favorite-header" id="favoritesButton"
+        aria-label="Избранные сборки">
+        <i data-lucide="heart"></i>
+        <span class="favorite-count" id="favoriteCount">0</span>
+      </button>
+
+    </header>
+  </div>
+</div>
+
+<main id="app" class="container"></main>
+
+<footer class="container">
+  <div class="footer between wrap">
+    <div>
+      <strong>OFFMETA.</strong>
+      Независимая фанатская платформа Dota 2.
+      <br>Изображения героев и предметов принадлежат Valve.
+    </div>
+    <div>Экспериментируй. Играй по-своему.</div>
+  </div>
+</footer>
+
+<div class="dock" id="dock"></div>
+<div id="toasts" aria-live="polite"></div>
+<div id="tooltip"></div>
+
+<dialog id="modal"></dialog>
+
+<script>
+"use strict";
+
+/* ===========================================
+   ОСНОВНЫЕ УТИЛИТЫ
+=========================================== */
+
+const $=(s,root=document)=>root.querySelector(s);
+const $$=(s,root=document)=>Array.from(root.querySelectorAll(s));
+
+const app=$("#app");
+const modal=$("#modal");
+const search=$("#search");
+
+function icon(name){
+  return `<i data-lucide="${name}"></i>`;
+}
+
+function icons(){
+  if(window.lucide)lucide.createIcons();
+}
+
+function esc(value){
+  return String(value??"").replace(/[&<>"']/g,c=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  }[c]));
+}
+
+function load(key,fallback){
+  try{
+    const raw=localStorage.getItem("offmeta."+key);
+    return raw===null?fallback:JSON.parse(raw);
+  }catch{
+    return fallback;
+  }
+}
+
+function save(key,value){
+  try{
+    localStorage.setItem("offmeta."+key,JSON.stringify(value));
+  }catch{}
+}
+
+function toast(message,error=false){
+  const node=document.createElement("div");
+  node.className="toast"+(error?" error":"");
+
+  node.innerHTML=`
+    ${icon(error?"circle-alert":"circle-check")}
+    <span>${esc(message)}</span>
+  `;
+
+  if(modal.open){
+    node.style.position="sticky";
+    node.style.bottom="12px";
+    node.style.margin="12px";
+    node.style.zIndex="25";
+    modal.append(node);
+  }else{
+    $("#toasts").append(node);
+  }
+
+  icons();
+
+  setTimeout(()=>{
+    node.style.opacity="0";
+    setTimeout(()=>node.remove(),300);
+  },3000);
+}
+
+async function copyText(text){
+  try{
+    await navigator.clipboard.writeText(text);
+    toast("Сборка скопирована в буфер обмена");
+  }catch{
+    const textarea=document.createElement("textarea");
+    textarea.value=text;
+    textarea.style.position="fixed";
+    textarea.style.left="-9999px";
+
+    const root=modal.open?modal:document.body;
+    root.append(textarea);
+
+    textarea.focus();
+    textarea.select();
+
+    let copied=false;
+
+    try{
+      copied=document.execCommand("copy");
+    }catch{}
+
+    textarea.remove();
+
+    if(copied){
+      toast("Сборка скопирована");
+    }else{
+      window.prompt("Скопируйте сборку:",text);
+    }
+  }
+}
+
+function random(arr){
+  return arr[Math.floor(Math.random()*arr.length)];
+}
+
+function shuffle(arr){
+  const copy=[...arr];
+
+  for(let i=copy.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [copy[i],copy[j]]=[copy[j],copy[i]];
+  }
+
+  return copy;
+}
+
+/* ===========================================
+   ИЗОБРАЖЕНИЯ DOTA 2
+=========================================== */
+
+const CDN="https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/";
+
+function heroImage(key){
+  return CDN+"heroes/"+key+".png";
+}
+
+function itemImage(key){
+  return CDN+"items/"+key+".png";
+}
+
+/* ===========================================
+   БАЗА ПРЕДМЕТОВ
+=========================================== */
+
+const ITEMS={
+  tango:["Tango","Восстановление здоровья"],
+  branches:["Iron Branch","Базовые характеристики"],
+  circlet:["Circlet","Базовые характеристики"],
+  faerie_fire:["Faerie Fire","Экстренное восстановление"],
+  magic_stick:["Magic Stick","Заряды здоровья и маны"],
+  magic_wand:["Magic Wand","Заряды здоровья и маны"],
+  wind_lace:["Wind Lace","Скорость передвижения"],
+  clarity:["Clarity","Восстановление маны"],
+  enchanted_mango:["Enchanted Mango","Мгновенная мана"],
+  quelling_blade:["Quelling Blade","Помощь при добивании крипов"],
+  slippers:["Slippers of Agility","Ловкость"],
+  mantle:["Mantle of Intelligence","Интеллект"],
+  gauntlets:["Gauntlets of Strength","Сила"],
+
+  power_treads:["Power Treads","Скорость атаки и характеристики"],
+  phase_boots:["Phase Boots","Мобильность и урон"],
+  arcane_boots:["Arcane Boots","Командное восстановление маны"],
+  tranquil_boots:["Tranquil Boots","Передвижение и регенерация"],
+  travel_boots:["Boots of Travel","Глобальная мобильность"],
+  guardian_greaves:["Guardian Greaves","Командная поддержка"],
+
+  ultimate_scepter:["Aghanim's Scepter","Улучшение способности"],
+  aghanims_shard:["Aghanim's Shard","Дополнительное улучшение"],
+  blink:["Blink Dagger","Мгновенное перемещение"],
+  overwhelming_blink:["Overwhelming Blink","Инициация и контроль"],
+  swift_blink:["Swift Blink","Мобильность и атака"],
+  arcane_blink:["Arcane Blink","Мобильность для заклинателей"],
+  force_staff:["Force Staff","Принудительное перемещение"],
+  hurricane_pike:["Hurricane Pike","Дистанция атаки и мобильность"],
+  shadow_blade:["Shadow Blade","Невидимость и атака"],
+  silver_edge:["Silver Edge","Невидимость и отключение пассивок"],
+  glimmer_cape:["Glimmer Cape","Защита союзников"],
+  ghost:["Ghost Scepter","Защита от физических атак"],
+
+  black_king_bar:["Black King Bar","Защита от ряда заклинаний"],
+  sphere:["Linken's Sphere","Блокировка направленного заклинания"],
+  lotus_orb:["Lotus Orb","Отражение и развеивание"],
+  aeon_disk:["Aeon Disk","Экстренная защита"],
+  shivas_guard:["Shiva's Guard","Броня и замедление"],
+  pipe:["Pipe of Insight","Командная магическая защита"],
+  crimson_guard:["Crimson Guard","Командная физическая защита"],
+  blade_mail:["Blade Mail","Возвращение урона"],
+  heart:["Heart of Tarrasque","Запас здоровья и регенерация"],
+  skadi:["Eye of Skadi","Характеристики и замедление"],
+  assault:["Assault Cuirass","Броня и скорость атаки"],
+  butterfly:["Butterfly","Ловкость и уклонение"],
+
+  greater_crit:["Daedalus","Критический физический урон"],
+  desolator:["Desolator","Снижение брони"],
+  monkey_king_bar:["Monkey King Bar","Точность и дополнительный урон"],
+  maelstrom:["Maelstrom","Цепные молнии"],
+  mjollnir:["Mjollnir","Молнии и скорость атаки"],
+  gungir:["Gleipnir","Контроль и молнии"],
+  radiance:["Radiance","Постоянный урон вокруг героя"],
+  rapier:["Divine Rapier","Большой урон с риском потери"],
+  satanic:["Satanic","Вампиризм и выживаемость"],
+  mask_of_madness:["Mask of Madness","Ускоренная атака с ограничениями"],
+  abyssal_blade:["Abyssal Blade","Оглушение противника"],
+  basher:["Skull Basher","Шанс оглушения"],
+  manta:["Manta Style","Иллюзии и развеивание"],
+  diffusal_blade:["Diffusal Blade","Сжигание маны и замедление"],
+  disperser:["Disperser","Мобильность и сжигание маны"],
+  bloodthorn:["Bloodthorn","Безмолвие и усиление атак"],
+  orchid:["Orchid Malevolence","Безмолвие цели"],
+  nullifier:["Nullifier","Развеивание эффектов противника"],
+  echo_sabre:["Echo Sabre","Двойной удар в ближнем бою"],
+  harpoon:["Harpoon","Сближение с целью"],
+  falcon_blade:["Falcon Blade","Урон и восстановление маны"],
+
+  dagon_5:["Dagon 5","Мгновенный магический урон"],
+  ethereal_blade:["Ethereal Blade","Эфирная форма и магический урон"],
+  octarine_core:["Octarine Core","Сокращение перезарядок"],
+  sheepstick:["Scythe of Vyse","Жёсткий контроль цели"],
+  refresher:["Refresher Orb","Обновление перезарядок"],
+  aether_lens:["Aether Lens","Дальность применения способностей"],
+  veil_of_discord:["Veil of Discord","Усиление магической стратегии"],
+  kaya:["Kaya","Усиление заклинаний"],
+  kaya_and_sange:["Kaya and Sange","Магический урон и выживаемость"],
+  yasha_and_kaya:["Yasha and Kaya","Мобильность и магия"],
+  bloodstone:["Bloodstone","Выживаемость от урона способностями"],
+  cyclone:["Eul's Scepter","Поднятие цели в воздух"],
+  wind_waker:["Wind Waker","Защитная мобильность"],
+  rod_of_atos:["Rod of Atos","Обездвиживание противника"],
+  meteor_hammer:["Meteor Hammer","Урон по области и строениям"],
+
+  solar_crest:["Solar Crest","Поддержка союзника"],
+  pavise:["Pavise","Защитный барьер"],
+  vladmir:["Vladmir's Offering","Командные ауры"],
+  helm_of_the_dominator:["Helm of the Dominator","Контроль нейтрального крипа"],
+  mekansm:["Mekansm","Командное лечение"],
+  drum_of_endurance:["Drum of Endurance","Ускорение команды"],
+  boots_of_bearing:["Boots of Bearing","Командная мобильность"],
+  spirit_vessel:["Spirit Vessel","Снижение лечения"],
+  urn_of_shadows:["Urn of Shadows","Лечение или постепенный урон"],
+  holy_locket:["Holy Locket","Усиление лечения"],
+  ward_observer:["Observer Ward","Обзор карты"],
+  ward_sentry:["Sentry Ward","Обнаружение невидимости"],
+  smoke_of_deceit:["Smoke of Deceit","Скрытое перемещение команды"]
+};
+
+function itemName(key){
+  return ITEMS[key]?.[0]||key;
+}
+
+function item(key){
+  const name=itemName(key);
+
+  const fallback=name
+    .split(" ")
+    .slice(0,2)
+    .map(x=>x[0])
+    .join("");
+
+  return `
+    <div class="item" data-item="${key}" title="${esc(name)}"
+      aria-label="${esc(name)}">
+      <span class="item-fallback">${esc(fallback)}</span>
+      <img src="${itemImage(key)}"
+        alt="${esc(name)}"
+        loading="lazy"
+        onerror="this.remove()">
+    </div>
+  `;
+}
+
+function itemList(list){
+  return list.map(item).join("");
+}
+
+/* ===========================================
+   ГЕРОИ
+=========================================== */
+
+const ROLES={
+  1:["Керри","swords"],
+  2:["Мид","crosshair"],
+  3:["Оффлейн","shield"],
+  4:["Софт-саппорт","wand-sparkles"],
+  5:["Хард-саппорт","heart-pulse"]
+};
+
+const HERO_DATA=[
+  ["sniper","Sniper",[1,2],"#8754b8","снайпер"],
+  ["crystal_maiden","Crystal Maiden",[4,5],"#3478c9","цм кристал мейден"],
+  ["zuus","Zeus",[2,4],"#427dd9","зевс"],
+  ["antimage","Anti-Mage",[1],"#7145be","ам антимаг"],
+  ["pudge","Pudge",[3,4],"#8d603b","пудж"],
+  ["ogre_magi","Ogre Magi",[3,4,5],"#3679a8","огр"],
+  ["witch_doctor","Witch Doctor",[4,5],"#6f428d","вд вич доктор"],
+  ["juggernaut","Juggernaut",[1],"#c7434c","джаггер джаггернаут"],
+  ["lion","Lion",[4,5],"#aa4a42","лион"],
+  ["rubick","Rubick",[4,5],"#268b71","рубик"],
+  ["lina","Lina",[1,2,4],"#bc4537","лина"],
+  ["shadow_shaman","Shadow Shaman",[4,5],"#b06a27","шаман"],
+  ["earthshaker","Earthshaker",[2,3,4],"#a26432","шейкер"],
+  ["dazzle","Dazzle",[4,5],"#9c469d","даззл"],
+  ["vengefulspirit","Vengeful Spirit",[3,4,5],"#4a5ba2","венга"],
+  ["silencer","Silencer",[2,4,5],"#684ca0","сайленсер"],
+  ["axe","Axe",[3],"#a53638","акс"],
+  ["invoker","Invoker",[2,4],"#b27b3a","инвокер"],
+  ["nevermore","Shadow Fiend",[1,2],"#b33636","сф шадоу финд"],
+  ["phantom_assassin","Phantom Assassin",[1],"#367b93","па фантомка"],
+  ["faceless_void","Faceless Void",[1],"#7441ae","войда войд"],
+  ["drow_ranger","Drow Ranger",[1],"#447ba8","тракса дроу"],
+  ["windrunner","Windranger",[1,2,3,4],"#38955f","вр виндрангер"],
+  ["mars","Mars",[3],"#af513b","марс"],
+  ["centaur","Centaur Warrunner",[3],"#994536","кентавр"],
+  ["sand_king","Sand King",[2,3],"#b78b31","ск сэнд кинг"],
+  ["tidehunter","Tidehunter",[3],"#348a7c","тайд"],
+  ["lich","Lich",[4,5],"#3c73ab","лич"],
+  ["jakiro","Jakiro",[4,5],"#596ead","джакиро"],
+  ["warlock","Warlock",[5],"#9b4138","варлок"],
+  ["oracle","Oracle",[5],"#33889b","оракл"],
+  ["disruptor","Disruptor",[4,5],"#5275ad","дизраптор"],
+  ["ursa","Ursa",[1],"#6c657f","урса"],
+  ["sven","Sven",[1],"#486e9c","свен"],
+  ["life_stealer","Lifestealer",[1],"#a54937","гуля лайфстилер"],
+  ["morphling","Morphling",[1],"#279baa","морф"],
+  ["void_spirit","Void Spirit",[2],"#8045b8","войд спирит"],
+  ["ember_spirit","Ember Spirit",[2],"#c35433","эмбер"],
+  ["storm_spirit","Storm Spirit",[2],"#3d87c5","шторм"],
+  ["puck","Puck",[2],"#6666c3","пак"],
+  ["queenofpain","Queen of Pain",[2],"#a53861","квопа"],
+  ["dragon_knight","Dragon Knight",[1,2,3],"#a54c36","дк драгон кнайт"],
+  ["terrorblade","Terrorblade",[1],"#4366ab","тб террорблейд"],
+  ["templar_assassin","Templar Assassin",[1,2],"#a4459c","та темпларка"],
+  ["mirana","Mirana",[4,5],"#526cb5","мирана"],
+  ["enigma","Enigma",[3,4],"#5e43aa","энигма"],
+  ["spirit_breaker","Spirit Breaker",[3,4],"#3874ac","бара"],
+  ["doom_bringer","Doom",[3],"#a43932","дум"]
+];
+
+const HEROES=Object.fromEntries(
+  HERO_DATA.map(([id,name,roles,color,aliases])=>[
+    id,{id,name,roles,color,aliases}
+  ])
+);
+
+function hero(key){
+  return HEROES[key];
+}
+
+function roleName(position){
+  return ROLES[position]?.[0]||"Универсал";
+}
+
+function heroPicture(key,cls=""){
+  return `
+    <img class="${cls}" src="${heroImage(key)}"
+      alt="${esc(hero(key).name)}"
+      loading="lazy"
+      onerror="this.style.opacity='.1';this.removeAttribute('src')">
+  `;
+}
+
+/* ===========================================
+   НЕОБЫЧНЫЕ СБОРКИ
+=========================================== */
+
+const builds=[
+{
+  id:"magic-sniper",
+  hero:"sniper",
+  title:"Магический снайпер",
+  position:2,
+  difficulty:2,
+  type:"Магический урон",
+  label:"Взрывной урон",
+  description:"Забудь о классическом керри. Преврати Sniper в дальнобойного мага, который начинает драку с огромной дистанции.",
+  start:["tango","branches","branches","mantle","magic_stick"],
+  early:["arcane_boots","magic_wand","aether_lens"],
+  core:["travel_boots","ultimate_scepter","ethereal_blade","dagon_5","octarine_core","sheepstick"],
+  situational:["blink","black_king_bar","sphere","refresher","wind_waker"],
+  skills:"QWEQQRQWWE",
+  strategy:[
+    "Используй Shrapnel для контроля линии, добивания дальнего крипа и давления на противника.",
+    "После получения основных магических предметов ищи изолированные цели. Следи за дистанцией и расходом маны.",
+    "Используй дальность способностей, чтобы начинать или завершать сражения. Не выходи на переднюю линию."
+  ],
+  pros:"Большая дистанция применения способностей, неожиданный магический урон и возможность добивать убегающих врагов.",
+  cons:"Зависимость от маны, уязвимость к быстрому сближению и защите от магии."
+},
+{
+  id:"carry-cm",
+  hero:"crystal_maiden",
+  title:"Ледяной пулемёт",
+  position:1,
+  difficulty:3,
+  type:"Физический урон",
+  label:"Безумная идея",
+  description:"Crystal Maiden перестаёт быть обычным саппортом и превращается в ледяного стрелка с критическими ударами.",
+  start:["tango","branches","slippers","magic_stick"],
+  early:["power_treads","magic_wand","maelstrom"],
+  core:["power_treads","mjollnir","hurricane_pike","black_king_bar","greater_crit","satanic"],
+  situational:["moon_shard","silver_edge","skadi","monkey_king_bar"].filter(x=>ITEMS[x]),
+  skills:"WQEQQRQWWE",
+  strategy:[
+    "Сосредоточься на фарме и используй Frostbite, чтобы удерживать противников на безопасной дистанции.",
+    "Ускоряй фарм с помощью Maelstrom. Не участвуй в затяжных драках без хорошей позиции.",
+    "Держись за союзниками и атакуй обездвиженные цели. Используй защитные предметы против инициации."
+  ],
+  pros:"Нестандартный источник физического урона, встроенный контроль и возможность удивить противников.",
+  cons:"Очень слабая мобильность, зависимость от предметов и риск проиграть линию традиционному керри."
+},
+{
+  id:"physical-zeus",
+  hero:"zuus",
+  title:"Зевс через физику",
+  position:1,
+  difficulty:2,
+  type:"Гибридный урон",
+  label:"Гибрид",
+  description:"Объедини молнии и быстрые атаки. Вместо постоянного спама заклинаний Zeus делает ставку на скорость ударов.",
+  start:["tango","circlet","branches","magic_stick"],
+  early:["power_treads","magic_wand","maelstrom"],
+  core:["power_treads","mjollnir","hurricane_pike","manta","black_king_bar","greater_crit"],
+  situational:["aghanims_shard","skadi","satanic","monkey_king_bar"],
+  skills:"QEWQQRQWWE",
+  strategy:[
+    "Добивай крипов обычными атаками и используй Arc Lightning для контроля линии.",
+    "Собирай предметы на скорость атаки. Чередуй удары с заклинаниями и не трать всю ману заранее.",
+    "Играй от дистанции, используй Hurricane Pike и выбирай цели, которых можно безопасно атаковать."
+  ],
+  pros:"Смешанный профиль урона и возможность фармить как с помощью атак, так и заклинаний.",
+  cons:"Недостаток физического урона без предметов и необходимость постоянно контролировать позицию."
+},
+{
+  id:"support-am",
+  hero:"antimage",
+  title:"Саппорт без маны",
+  position:4,
+  difficulty:3,
+  type:"Поддержка",
+  label:"Антимета",
+  description:"Anti-Mage на четвёртой позиции: мобильный разведчик, который мешает вражеским саппортам и помогает команде.",
+  start:["tango","wind_lace","ward_sentry","branches"],
+  early:["tranquil_boots","magic_wand","urn_of_shadows"],
+  core:["tranquil_boots","spirit_vessel","force_staff","glimmer_cape","lotus_orb","sheepstick"],
+  situational:["solar_crest","pipe","aeon_disk","ward_sentry"],
+  skills:"QWEWWRWEEQ",
+  strategy:[
+    "Не забирай фарм у оффлейнера. Используй мобильность для разведки, контроля рун и помощи на других линиях.",
+    "Обеспечивай обзор и ищи возможности применить Spirit Vessel. Не инициируй без поддержки.",
+    "Спасай союзников через Force Staff и Glimmer Cape. Следи за противниками с низким запасом маны."
+  ],
+  pros:"Отличная мобильность, возможность быстро перемещаться между линиями и преследовать цели.",
+  cons:"Недостаток контроля, слабая поддержка на линии и высокая зависимость от командной координации."
+},
+{
+  id:"carry-pudge",
+  hero:"pudge",
+  title:"Мясник с критами",
+  position:1,
+  difficulty:2,
+  type:"Физический урон",
+  label:"Ближний бой",
+  description:"Мясник, который не только притягивает противника, но и разбирает его обычными атаками.",
+  start:["quelling_blade","tango","gauntlets","branches"],
+  early:["phase_boots","magic_wand","echo_sabre"],
+  core:["phase_boots","harpoon","black_king_bar","greater_crit","satanic","assault"],
+  situational:["heart","abyssal_blade","blink","blade_mail"],
+  skills:"WQEWQRWEQE",
+  strategy:[
+    "Старайся добивать крипов, не расходуя всё здоровье на Rot. Используй Hook при удобной возможности.",
+    "Harpoon помогает оставаться рядом с целью. Подключайся к дракам после получения первой защиты.",
+    "Выбирай приоритетную цель, сокращай дистанцию и сочетай обычные атаки с контролем."
+  ],
+  pros:"Большой запас здоровья и возможность удерживать противника в ближнем бою.",
+  cons:"Проблемы с дистанционными противниками и недостаток скорости атаки в начале игры."
+},
+{
+  id:"mid-ogre",
+  hero:"ogre_magi",
+  title:"Казино магии",
+  position:2,
+  difficulty:1,
+  type:"Магический урон",
+  label:"Мультикаст",
+  description:"Ogre Magi с дорогими активными предметами. Играй вокруг Multicast и превращай каждую драку в эксперимент.",
+  start:["tango","gauntlets","branches","magic_stick"],
+  early:["arcane_boots","magic_wand","kaya"],
+  core:["arcane_boots","dagon_5","sheepstick","ethereal_blade","octarine_core","heart"],
+  situational:["black_king_bar","ultimate_scepter","lotus_orb","blink"],
+  skills:"WQWQWRWQQE",
+  strategy:[
+    "Используй высокий запас здоровья, чтобы уверенно стоять на линии и размениваться с противником.",
+    "Получив первые активные предметы, играй вместе с командой и контролируй опасные цели.",
+    "Начинай с контроля и только затем используй атакующие предметы. Учитывай, что взаимодействия Multicast зависят от патча."
+  ],
+  pros:"Много контроля, высокая выживаемость и разнообразные комбинации активных предметов.",
+  cons:"Дорогие слоты и непредсказуемость случайных срабатываний."
+},
+{
+  id:"carry-wd",
+  hero:"witch_doctor",
+  title:"Доктор-пулемётчик",
+  position:1,
+  difficulty:3,
+  type:"Гибридный урон",
+  label:"Эксперимент",
+  description:"Сочетай Maledict, атаки с руки и физический урон Death Ward в одной нестандартной стратегии.",
+  start:["tango","branches","circlet","magic_stick"],
+  early:["power_treads","magic_wand","maelstrom"],
+  core:["power_treads","mjollnir","hurricane_pike","black_king_bar","greater_crit","ultimate_scepter"],
+  situational:["satanic","silver_edge","sheepstick","wind_waker"],
+  skills:"QEEQER EQQW".replaceAll(" ",""),
+  strategy:[
+    "Используй Paralyzing Cask для безопасного фарма и выбирай моменты для разменов.",
+    "Накладывай Maledict перед основным уроном. Чередуй обычные атаки и применение способностей.",
+    "Выбирай между атаками и Death Ward в зависимости от ситуации. Не рассчитывай, что предметы героя напрямую усилят урон тотема."
+  ],
+  pros:"Разные источники урона, неприятный контроль и возможность оказать давление на линии.",
+  cons:"Низкая выживаемость и необходимость выбирать между продолжением атак и поддержанием ультимейта."
+},
+{
+  id:"magic-juggernaut",
+  hero:"juggernaut",
+  title:"Магический самурай",
+  position:2,
+  difficulty:2,
+  type:"Магический урон",
+  label:"Blade Fury",
+  description:"Откажись от привычных критов и сосредоточься на магическом уроне, мобильности и выживаемости.",
+  start:["tango","quelling_blade","branches","magic_stick"],
+  early:["phase_boots","magic_wand","kaya"],
+  core:["phase_boots","radiance","shivas_guard","kaya_and_sange","octarine_core","blink"],
+  situational:["heart","black_king_bar","ultimate_scepter","lotus_orb"],
+  skills:"QWEQQRQWWE",
+  strategy:[
+    "Используй Blade Fury для давления на противника и контроля волны крипов.",
+    "Играй вокруг перезарядок и постоянного урона Radiance. Поддерживай команду Healing Ward.",
+    "Заходи в плотные сражения после начала драки союзниками. Используй защитные предметы, чтобы не погибнуть слишком рано."
+  ],
+  pros:"Постоянный урон вокруг героя, хорошая мобильность и способность затягивать драки.",
+  cons:"Слабее классической физической сборки при атаке строений и против устойчивых к магии целей."
+},
+{
+  id:"offlane-lion",
+  hero:"lion",
+  title:"Лион-инициатор",
+  position:3,
+  difficulty:2,
+  type:"Инициация",
+  label:"Контроль",
+  description:"Плотный Lion, который первым входит в драку, контролирует опасных героев и переживает ответный урон.",
+  start:["tango","gauntlets","branches","magic_stick"],
+  early:["arcane_boots","magic_wand","blink"],
+  core:["arcane_boots","overwhelming_blink","black_king_bar","shivas_guard","ultimate_scepter","heart"],
+  situational:["aeon_disk","lotus_orb","refresher","sheepstick"],
+  skills:"QWEQQRQWWE",
+  strategy:[
+    "Используй контроль для давления на вражеского керри. Следи за запасом здоровья и не подставляйся.",
+    "Первый Blink Dagger открывает возможность начинать драки и выбирать приоритетные цели.",
+    "Контролируй наиболее опасного героя и старайся пережить первую волну ответных заклинаний."
+  ],
+  pros:"Большое количество контроля и возможность начать бой на выгодных условиях.",
+  cons:"Слабый естественный запас здоровья и сложность фарма дорогих защитных предметов."
+},
+{
+  id:"carry-rubick",
+  hero:"rubick",
+  title:"Вор критов",
+  position:1,
+  difficulty:3,
+  type:"Гибридный урон",
+  label:"Высокий риск",
+  description:"Rubick использует украденные способности не вместо физических атак, а в дополнение к ним.",
+  start:["tango","circlet","branches","magic_stick"],
+  early:["power_treads","magic_wand","maelstrom"],
+  core:["power_treads","mjollnir","hurricane_pike","black_king_bar","bloodthorn","greater_crit"],
+  situational:["ultimate_scepter","satanic","sphere","blink"],
+  skills:"WQEWWRWEEQ",
+  strategy:[
+    "Используй Fade Bolt для добивания крипов и снижения давления со стороны противника.",
+    "Фарми с помощью Maelstrom и обращай внимание на способности, которые можно украсть в ближайших драках.",
+    "Подбирай полезные заклинания контроля и мобильности. Используй их, чтобы безопасно наносить урон с руки."
+  ],
+  pros:"Гибкость в сражениях и возможность адаптироваться к способностям противников.",
+  cons:"Слабая физическая основа героя и высокая зависимость от состава противника."
+},
+{
+  id:"tank-lina",
+  hero:"lina",
+  title:"Пылающий танк",
+  position:3,
+  difficulty:2,
+  type:"Выживаемость",
+  label:"Фронтлейн",
+  description:"Lina с большим количеством здоровья, бронёй и постоянным уроном по области.",
+  start:["tango","gauntlets","branches","magic_stick"],
+  early:["phase_boots","magic_wand","kaya"],
+  core:["phase_boots","bloodstone","shivas_guard","black_king_bar","heart","kaya_and_sange"],
+  situational:["blink","lotus_orb","pipe","octarine_core"],
+  skills:"QWEQQRQWWE",
+  strategy:[
+    "Используй дальность атаки и заклинания, чтобы мешать фарму вражеского керри.",
+    "После получения первых защитных предметов участвуй в командных сражениях и занимай агрессивные позиции.",
+    "Старайся попадать массовыми заклинаниями по нескольким противникам и сохранять возможность отступления."
+  ],
+  pros:"Урон по области и неожиданно высокая выживаемость для дальнобойного мага.",
+  cons:"Не заменяет полноценного инициатора и требует большого количества золота."
+},
+{
+  id:"mid-shaman",
+  hero:"shadow_shaman",
+  title:"Король строительства",
+  position:2,
+  difficulty:2,
+  type:"Пуш",
+  label:"Давление карты",
+  description:"Мидовый Shadow Shaman, который превращает каждую выигранную драку в разрушенную башню.",
+  start:["tango","mantle","branches","magic_stick"],
+  early:["arcane_boots","magic_wand","aether_lens"],
+  core:["travel_boots","blink","ultimate_scepter","refresher","black_king_bar","octarine_core"],
+  situational:["sheepstick","aeon_disk","wind_waker","aghanims_shard"],
+  skills:"QWEQQRQEWE",
+  strategy:[
+    "Контролируй волну крипов через Ether Shock. Старайся получить шестой уровень раньше соперника.",
+    "Используй Mass Serpent Ward для давления на объекты, когда противники не могут быстро ответить.",
+    "Сохраняй достаточный запас маны для Refresher Orb и повторного применения ключевых способностей."
+  ],
+  pros:"Сильное давление на строения и большое количество одиночного контроля.",
+  cons:"Необходимость оставаться неподвижным при использовании ряда способностей и высокая уязвимость к инициации."
+}
+];
+
+/* ===========================================
+   СОСТОЯНИЕ ПРИЛОЖЕНИЯ
+=========================================== */
+
+let page="builds";
+let slide=0;
+
+let filters={
+  role:"all",
+  difficulty:"all",
+  type:"all",
+  search:"",
+  favorites:false
+};
+
+const favorites=new Set(load("favorites",[]));
+
+let tierRole="all";
+let tierQuery="";
+let currentTierHero=null;
+
+let generatorMode="smart";
+let generatorRole="all";
+let rolling=false;
+let rollTimer=null;
+
+let randomBuild={
+  hero:"sniper",
+  role:2,
+  items:[
+    "travel_boots",
+    "ultimate_scepter",
+    "ethereal_blade",
+    "dagon_5",
+    "octarine_core",
+    "sheepstick"
+  ],
+  mode:"smart"
+};
+
+let heroLocked=false;
+let lockedSlots=new Set();
+
+let history=load("history",[]);
+
+const NAV=[
+  ["builds","layers-3","Необычные сборки","Сборки"],
+  ["random","dices","Рандом сборки","Рандом"],
+  ["tier","crown","Мета героев","Тирлист"]
+];
+
+/* ===========================================
+   НАВИГАЦИЯ
+=========================================== */
+
+function renderNavigation(){
+  $("#navigation").innerHTML=NAV.map(([id,i,title])=>`
+    <button class="nav-button ${page===id?"active":""}"
+      data-nav="${id}">
+      ${icon(i)}${title}
+    </button>
+  `).join("");
+
+  $("#dock").innerHTML=NAV.map(([id,i,title,short])=>`
+    <button class="${page===id?"active":""}" data-nav="${id}">
+      ${icon(i)}
+      ${short}
+    </button>
+  `).join("");
+
+  $("#favoriteCount").textContent=favorites.size;
+
+  $("#favoritesButton").classList.toggle(
+    "liked",
+    page==="builds"&&filters.favorites
+  );
+
+  icons();
+}
+
+function go(target){
+  if(modal.open)modal.close();
+
+  if(rolling){
+    clearInterval(rollTimer);
+    rolling=false;
+  }
+
+  page=target;
+
+  if(page==="builds"){
+    filters.favorites=false;
+    search.value=filters.search;
+  }else if(page==="tier"){
+    search.value=tierQuery;
+  }else{
+    search.value="";
+  }
+
+  renderNavigation();
+  renderPage();
+
+  window.scrollTo({
+    top:0,
+    behavior:"smooth"
+  });
+}
+
+function renderPage(){
+  if(page==="builds")renderBuilds();
+  if(page==="random")renderRandom();
+  if(page==="tier")renderTier();
+
+  icons();
+}
+
+function roleTabs(selected,attribute){
+  return `
+    <div class="tabs">
+      <button class="tab ${selected==="all"?"active":""}"
+        ${attribute}="all">
+        ${icon("layout-grid")}Все
+      </button>
+      ${Object.entries(ROLES).map(([id,[name,i]])=>`
+        <button class="tab ${String(selected)===id?"active":""}"
+          ${attribute}="${id}">
+          ${icon(i)}${id} · ${name}
+        </button>
+      `).join("")}
+    </div>
+  `;
+}
+
+function difficultyHTML(level){
+  return `
+    <div class="difficulty d${level}">
+      <span class="bars"><i></i><i></i><i></i></span>
+      ${["","Легко","Средне","Сложно"][level]}
+    </div>
+  `;
+}
+
+/* ===========================================
+   ВИТРИНА
+=========================================== */
+
+function featuredHTML(){
+  const featured=[builds[0],builds[1],builds[3],builds[7]];
+  const b=featured[slide];
+  const h=hero(b.hero);
+
+  const titles=[
+    ["Магический","Sniper"],
+    ["Ледяной","пулемёт"],
+    ["Anti-Mage","саппорт"],
+    ["Магический","самурай"]
+  ];
+
+  return `
+    <section class="featured" style="--hero-color:${h.color}">
+      <div class="featured-bg"></div>
+      <div class="featured-grid"></div>
+
+      <div class="featured-art">
+        ${heroPicture(b.hero)}
+      </div>
+
+      <div class="featured-shade"></div>
+
+      <div class="featured-content">
+        <div class="featured-label">
+          ${icon("flame")} Сборка недели
+        </div>
+
+        <h1>
+          ${titles[slide][0]}<br>
+          <span>${titles[slide][1]}</span>
+        </h1>
+
+        <p>${esc(b.description)}</p>
+
+        <div class="featured-items">
+          ${itemList(b.core)}
+        </div>
+
+        <div class="featured-actions">
+          <button class="btn primary" data-open="${b.id}">
+            ${icon("book-open")}Смотреть сборку
+          </button>
+
+          <button class="btn" data-nav="random">
+            ${icon("dices")}Рандом
+          </button>
+        </div>
+      </div>
+
+      <div class="featured-number">
+        0${slide+1} / 04
+      </div>
+
+      <div class="featured-controls">
+        <div class="slide-dots">
+          ${featured.map((_,i)=>`
+            <button data-slide="${i}"
+              class="${slide===i?"active":""}"
+              aria-label="Слайд ${i+1}"></button>
+          `).join("")}
+        </div>
+
+        <button class="icon-btn" data-slide="${(slide+3)%4}"
+          aria-label="Предыдущая сборка">
+          ${icon("chevron-left")}
+        </button>
+
+        <button class="icon-btn" data-slide="${(slide+1)%4}"
+          aria-label="Следующая сборка">
+          ${icon("chevron-right")}
+        </button>
+      </div>
+    </section>
+  `;
+}
+
+function buildCard(b){
+  const h=hero(b.hero);
+  const liked=favorites.has(b.id);
+
+  return `
+    <article class="build-card" data-build="${b.id}"
+      tabindex="0" aria-label="${esc(b.title)}">
+
+      <div class="build-cover" style="--hero-color:${h.color}">
+        ${heroPicture(b.hero)}
+
+        <div class="build-cover-top">
+          <span class="role-badge">
+            ${icon(ROLES[b.position][1])}
+            ${b.position} · ${roleName(b.position)}
+          </span>
+
+          <button class="icon-btn ${liked?"liked":""}"
+            data-favorite="${b.id}"
+            aria-label="${liked?"Убрать из избранного":"Добавить в избранное"}"
+            aria-pressed="${liked}">
+            ${icon("heart")}
+          </button>
+        </div>
+
+        <div class="cover-hero">
+          <small>OFFMETA BUILD</small>
+          <h3>${esc(h.name)}</h3>
+        </div>
+      </div>
+
+      <div class="build-body">
+        <h3>${esc(b.title)}</h3>
+        <p>${esc(b.description)}</p>
+
+        <div class="build-tags">
+          <span class="tag purple">${b.type}</span>
+
+          <span class="tag ${b.difficulty===3?"red":b.difficulty===2?"gold":"green"}">
+            ${b.label}
+          </span>
+        </div>
+
+        <div class="card-items">
+          ${itemList(b.core)}
+        </div>
+
+        <div class="build-bottom">
+          ${difficultyHTML(b.difficulty)}
+
+          <button class="btn small" data-open="${b.id}">
+            Подробнее
+            ${icon("arrow-up-right")}
+          </button>
+        </div>
+      </div>
+
+    </article>
+  `;
+}
+
+function renderBuilds(){
+  const types=[...new Set(builds.map(b=>b.type))];
+
+  app.innerHTML=`
+    <div class="screen">
+
+      <div id="featuredSlot" ${filters.favorites?"hidden":""}>
+        ${featuredHTML()}
+      </div>
+
+      <div class="section-heading between" id="catalogHeading">
+        <div>
+          <h2 class="flex g12">
+            ${filters.favorites?"Избранное":"Необычные сборки"}
+            <span id="buildCount" class="count"></span>
+          </h2>
+
+          <p>
+            ${filters.favorites
+              ?"Твоя личная коллекция стратегий"
+              :"Забудь про стандартные билды. Попробуй что-нибудь новое."}
+          </p>
+        </div>
+
+        <button class="btn compact-mobile"
+          ${filters.favorites?'data-reset="true"':'data-nav="random"'}>
+          ${icon(filters.favorites?"layout-grid":"shuffle")}
+          ${filters.favorites?"Все сборки":"Мне повезёт"}
+        </button>
+      </div>
+
+      <div class="toolbar">
+
+        <div id="buildRoleTabs">
+          ${roleTabs(filters.role,"data-role")}
+        </div>
+
+        <div class="flex g12 filter-selects">
+
+          <label class="select-wrap">
+            ${icon("sliders-horizontal")}
+
+            <select id="typeFilter" aria-label="Тип сборки">
+              <option value="all">Все типы</option>
+              ${types.map(t=>`
+                <option ${filters.type===t?"selected":""}>
+                  ${esc(t)}
+                </option>
+              `).join("")}
+            </select>
+          </label>
+
+          <label class="select-wrap">
+            ${icon("chart-no-axes-column-increasing")}
+
+            <select id="difficultyFilter" aria-label="Сложность">
+              <option value="all">Все сложности</option>
+              <option value="1">Лёгкие</option>
+              <option value="2">Средние</option>
+              <option value="3">Сложные</option>
+            </select>
+          </label>
+
+        </div>
+
+      </div>
+
+      <div id="buildGrid" class="build-grid"></div>
+
+      <div class="notice mt32">
+        ${icon("flask-conical")}
+        <div>
+          <strong>Лаборатория нестандартных стратегий.</strong>
+          Эти сборки предназначены для экспериментов.
+          Проверяй актуальные свойства предметов и способностей в клиенте игры.
+          Для рискованных стратегий лучше выбирать нерейтинговые матчи.
+        </div>
+      </div>
+    </div>
+  `;
+
+  $("#difficultyFilter").value=filters.difficulty;
+
+  $("#typeFilter").onchange=e=>{
+    filters.type=e.target.value.trim();
+    updateBuildGrid();
+  };
+
+  $("#difficultyFilter").onchange=e=>{
+    filters.difficulty=e.target.value;
+    updateBuildGrid();
+  };
+
+  updateBuildGrid();
+}
+
+function updateBuildGrid(){
+  const grid=$("#buildGrid");
+  if(!grid)return;
+
+  const q=filters.search.toLowerCase().trim();
+
+  const list=builds.filter(b=>{
+    const h=hero(b.hero);
+
+    const corpus=[
+      h.name,
+      h.aliases,
+      b.title,
+      b.description,
+      b.type,
+      b.label,
+      ...b.core.map(itemName)
+    ].join(" ").toLowerCase();
+
+    return (
+      (filters.role==="all"||String(b.position)===String(filters.role))
+      &&(filters.type==="all"||b.type===filters.type)
+      &&(filters.difficulty==="all"||String(b.difficulty)===filters.difficulty)
+      &&(!filters.favorites||favorites.has(b.id))
+      &&q.split(/\s+/).every(word=>corpus.includes(word))
+    );
+  });
+
+  $("#buildCount").textContent=list.length;
+
+  grid.innerHTML=list.length
+    ?list.map(buildCard).join("")
+    :`
+      <div class="empty glass">
+        ${icon(filters.favorites?"heart":"search-x")}
+
+        <h3>
+          ${filters.favorites?"Коллекция пуста":"Сборки не найдены"}
+        </h3>
+
+        <p>
+          ${filters.favorites
+            ?"Добавляй интересные билды с помощью сердечка."
+            :"Измени параметры поиска или сбрось фильтры."}
+        </p>
+
+        <button class="btn primary" data-reset="true">
+          Показать все сборки
+        </button>
+      </div>
+    `;
+
+  icons();
+}
+
+function resetFilters(){
+  filters={
+    role:"all",
+    difficulty:"all",
+    search:"",
+    type:"all",
+    favorites:false
+  };
+
+  search.value="";
+  page="builds";
+
+  renderNavigation();
+  renderBuilds();
+  icons();
+}
+
+function toggleFavorite(id){
+  if(favorites.has(id)){
+    favorites.delete(id);
+    toast("Сборка удалена из избранного");
+  }else{
+    favorites.add(id);
+    toast("Сборка добавлена в избранное");
+  }
+
+  save("favorites",[...favorites]);
+
+  $$(`[data-favorite="${id}"]`).forEach(b=>{
+    b.classList.toggle("liked",favorites.has(id));
+    b.setAttribute("aria-pressed",String(favorites.has(id)));
+    b.setAttribute(
+      "aria-label",
+      favorites.has(id)?"Убрать из избранного":"Добавить в избранное"
+    );
+  });
+
+  renderNavigation();
+
+  if(page==="builds"&&filters.favorites){
+    updateBuildGrid();
+  }
+}
+
+/* ===========================================
+   ПОДРОБНЫЙ ПРОСМОТР СБОРКИ
+=========================================== */
+
+function showModal(content){
+  modal.innerHTML=content;
+
+  if(!modal.open)modal.showModal();
+
+  document.body.style.overflow="hidden";
+  modal.scrollTop=0;
+
+  icons();
+}
+
+modal.addEventListener("close",()=>{
+  document.body.style.overflow="";
+  $("#tooltip").style.display="none";
+});
+
+modal.addEventListener("click",e=>{
+  if(e.target!==modal)return;
+
+  const r=modal.getBoundingClientRect();
+
+  if(
+    e.clientX<r.left||
+    e.clientX>r.right||
+    e.clientY<r.top||
+    e.clientY>r.bottom
+  ){
+    modal.close();
+  }
+});
+
+function openBuild(id){
+  const b=builds.find(x=>x.id===id);
+  if(!b)return;
+
+  const h=hero(b.hero);
+
+  showModal(`
+    <div class="modal-header">
+      <div>
+        <div class="eyebrow">OFFMETA · BUILD GUIDE</div>
+        <h2>${esc(b.title)}</h2>
+      </div>
+
+      <button class="icon-btn" data-close aria-label="Закрыть">
+        ${icon("x")}
+      </button>
+    </div>
+
+    <div class="modal-body">
+
+      <div class="modal-hero">
+        ${heroPicture(b.hero)}
+
+        <div>
+          <h2>${h.name}</h2>
+
+          <div class="flex g8 wrap">
+            <span class="tag purple">
+              ${icon(ROLES[b.position][1])}
+              ${b.position} · ${roleName(b.position)}
+            </span>
+
+            <span class="tag green">${b.type}</span>
+
+            ${difficultyHTML(b.difficulty)}
+          </div>
+
+          <p>${esc(b.description)}</p>
+
+          <div class="flex g8 mt16 wrap">
+            <button class="btn primary" data-copy-build="${b.id}">
+              ${icon("copy")}Скопировать билд
+            </button>
+
+            <button class="icon-btn ${favorites.has(b.id)?"liked":""}"
+              data-favorite="${b.id}"
+              aria-label="Избранное">
+              ${icon("heart")}
+            </button>
+
+            <button class="icon-btn" data-random-hero="${b.hero}"
+              aria-label="Случайная сборка для героя">
+              ${icon("dices")}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <section class="modal-section">
+        <h3>Порядок закупки</h3>
+
+        <div class="purchase-grid">
+
+          <div class="purchase-box">
+            <h4>01 · Стартовый закуп</h4>
+
+            <div class="flex g8 wrap">
+              ${itemList(b.start)}
+            </div>
+          </div>
+
+          <div class="purchase-box">
+            <h4>02 · Ранняя игра</h4>
+
+            <div class="flex g8 wrap">
+              ${itemList(b.early)}
+            </div>
+          </div>
+
+          <div class="purchase-box">
+            <h4>03 · Финальная сборка</h4>
+
+            <div class="flex g8 wrap">
+              ${itemList(b.core)}
+            </div>
+          </div>
+        </div>
+
+        <div class="purchase-box mt16">
+          <h4>Ситуационные предметы</h4>
+
+          <div class="flex g12 wrap">
+            ${itemList(b.situational)}
+          </div>
+
+          <p class="muted mt10" style="font-size:11px">
+            ${b.situational.map(itemName).join(" · ")}
+          </p>
+        </div>
+      </section>
+
+      <section class="modal-section">
+        <h3>Рекомендуемая прокачка</h3>
+
+        <div class="skill-row">
+          ${b.skills.split("").map((s,i)=>`
+            <div class="skill-level">
+              <div class="skill-key ${s}">${s}</div>
+              <small>${i+1} ур.</small>
+            </div>
+          `).join("")}
+        </div>
+
+        <p class="muted mt10" style="font-size:11px">
+          Пример приоритетов для стандартной раскладки Q/W/E/R.
+          Адаптируй прокачку под линию, аспект и текущую версию игры.
+        </p>
+      </section>
+
+      <section class="modal-section">
+        <h3>Как играть</h3>
+
+        <div class="strategy-grid">
+          ${b.strategy.map((text,i)=>`
+            <div class="strategy">
+              <h4>${["Ранняя игра","Середина игры","Поздняя игра"][i]}</h4>
+              <p>${esc(text)}</p>
+            </div>
+          `).join("")}
+        </div>
+      </section>
+
+      <section class="modal-section">
+        <h3>Сильные и слабые стороны</h3>
+
+        <div class="pro-con">
+          <div class="pros">
+            <h4 style="color:var(--cyan)">
+              ${icon("circle-plus")}Преимущества
+            </h4>
+            <p>${esc(b.pros)}</p>
+          </div>
+
+          <div class="cons">
+            <h4 style="color:var(--red)">
+              ${icon("circle-minus")}Недостатки
+            </h4>
+            <p>${esc(b.cons)}</p>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  `);
+}
+
+function buildToText(b){
+  return [
+    "OFFMETA — "+b.title,
+    "Герой: "+hero(b.hero).name,
+    "Позиция: "+b.position+" — "+roleName(b.position),
+    "",
+    "Старт: "+b.start.map(itemName).join(", "),
+    "Ранняя игра: "+b.early.map(itemName).join(", "),
+    "Финальная сборка: "+b.core.map(itemName).join(" → "),
+    "Ситуационные предметы: "+b.situational.map(itemName).join(", "),
+    "Прокачка: "+b.skills.split("").join(" → "),
+    "",
+    ...b.strategy
+  ].join("\n");
+}
+
+/* ===========================================
+   ГЕНЕРАТОР СЛУЧАЙНЫХ СБОРОК
+=========================================== */
+
+const MODES={
+  smart:{
+    title:"Разумный",
+    icon:"brain",
+    description:"Роль героя и набор предметов подбираются из совместимых тематических групп."
+  },
+  experiment:{
+    title:"Эксперимент",
+    icon:"flask-conical",
+    description:"Необычные позиции и комбинации предметов. Сохраняется базовая структура сборки."
+  },
+  chaos:{
+    title:"Полный хаос",
+    icon:"flame",
+    description:"Случайный герой, случайная позиция и шесть непредсказуемых предметов. Баланс не гарантируется."
+  }
+};
+
+const BOOTS=[
+  "power_treads",
+  "phase_boots",
+  "arcane_boots",
+  "tranquil_boots",
+  "travel_boots",
+  "guardian_greaves",
+  "boots_of_bearing"
+];
+
+const ATTACK=[
+  "greater_crit",
+  "desolator",
+  "monkey_king_bar",
+  "mjollnir",
+  "skadi",
+  "butterfly",
+  "satanic",
+  "bloodthorn",
+  "silver_edge",
+  "manta"
+];
+
+const MAGIC=[
+  "ultimate_scepter",
+  "ethereal_blade",
+  "dagon_5",
+  "octarine_core",
+  "sheepstick",
+  "refresher",
+  "kaya_and_sange",
+  "yasha_and_kaya",
+  "bloodstone",
+  "wind_waker"
+];
+
+const DEFENSE=[
+  "black_king_bar",
+  "sphere",
+  "lotus_orb",
+  "heart",
+  "shivas_guard",
+  "assault",
+  "aeon_disk"
+];
+
+const TANK=[
+  "crimson_guard",
+  "pipe",
+  "heart",
+  "blade_mail",
+  "assault",
+  "shivas_guard",
+  "overwhelming_blink",
+  "lotus_orb"
+];
+
+const SUPPORT=[
+  "force_staff",
+  "glimmer_cape",
+  "spirit_vessel",
+  "aether_lens",
+  "solar_crest",
+  "lotus_orb",
+  "holy_locket",
+  "aeon_disk",
+  "ghost",
+  "wind_waker",
+  "sheepstick"
+];
+
+const UTILITY=[
+  "blink",
+  "hurricane_pike",
+  "force_staff",
+  "sheepstick",
+  "black_king_bar",
+  "lotus_orb",
+  "sphere",
+  "wind_waker"
+];
+
+const CHAOS_ITEMS=[
+  ...new Set([
+    ...BOOTS,
+    ...ATTACK,
+    ...MAGIC,
+    ...DEFENSE,
+    ...TANK,
+    ...SUPPORT,
+    ...UTILITY,
+    "rapier",
+    "radiance",
+    "harpoon",
+    "abyssal_blade",
+    "meteor_hammer",
+    "nullifier",
+    "mask_of_madness",
+    "helm_of_the_dominator",
+    "vladmir",
+    "disperser"
+  ])
+];
+
+const PHYSICAL_HEROES=new Set([
+  "sniper","antimage","juggernaut","phantom_assassin",
+  "faceless_void","drow_ranger","ursa","sven",
+  "life_stealer","morphling","terrorblade",
+  "templar_assassin","nevermore","windrunner",
+  "dragon_knight"
+]);
+
+const MELEE_HEROES=new Set([
+  "antimage","juggernaut","pudge","ogre_magi","earthshaker",
+  "axe","phantom_assassin","faceless_void","mars","centaur",
+  "sand_king","tidehunter","ursa","sven","life_stealer",
+  "void_spirit","ember_spirit","dragon_knight","terrorblade",
+  "spirit_breaker","doom_bringer"
+]);
+
+function getSmartPools(key,position){
+  const isPhysical=PHYSICAL_HEROES.has(key);
+  const melee=MELEE_HEROES.has(key);
+
+  if(position===1){
+    return [
+      ["power_treads","phase_boots"],
+      ["mjollnir","desolator","silver_edge","bloodthorn"],
+      melee?["manta","abyssal_blade","harpoon"]:["hurricane_pike","manta","skadi"],
+      ["black_king_bar","sphere"],
+      ATTACK,
+      ["satanic","skadi","butterfly","greater_crit","monkey_king_bar"]
+    ];
+  }
+
+  if(position===2&&isPhysical){
+    return [
+      ["power_treads","phase_boots","travel_boots"],
+      ATTACK,
+      ["black_king_bar","sphere"],
+      melee?["blink","swift_blink","harpoon"]:["hurricane_pike","silver_edge"],
+      ATTACK,
+      ATTACK
+    ];
+  }
+
+  if(position===2){
+    return [
+      ["arcane_boots","travel_boots","power_treads"],
+      ["ultimate_scepter","kaya_and_sange","yasha_and_kaya"],
+      ["blink","wind_waker","force_staff"],
+      ["black_king_bar","sphere","shivas_guard"],
+      MAGIC,
+      ["sheepstick","octarine_core","refresher"]
+    ];
+  }
+
+  if(position===3){
+    return [
+      ["phase_boots","guardian_greaves","power_treads"],
+      ["blink","overwhelming_blink"],
+      ["pipe","crimson_guard","assault"],
+      ["black_king_bar","lotus_orb","heart"],
+      TANK,
+      ["shivas_guard","heart","ultimate_scepter","sheepstick"]
+    ];
+  }
+
+  return [
+    ["arcane_boots","tranquil_boots","boots_of_bearing"],
+    ["force_staff","glimmer_cape","solar_crest"],
+    ["aether_lens","spirit_vessel","blink"],
+    ["ghost","aeon_disk","lotus_orb"],
+    SUPPORT,
+    ["ultimate_scepter","sheepstick","wind_waker","octarine_core"]
+  ];
+}
+
+function chooseRandomHero(){
+  if(heroLocked){
+    return hero(randomBuild.hero);
+  }
+
+  let list=Object.values(HEROES);
+
+  if(generatorMode==="smart"&&generatorRole!=="all"){
+    list=list.filter(h=>h.roles.includes(Number(generatorRole)));
+  }
+
+  if(list.length>1){
+    list=list.filter(h=>h.id!==randomBuild.hero);
+  }
+
+  return random(list.length?list:Object.values(HEROES));
+}
+
+function createRandomBuild(){
+  const selectedHero=chooseRandomHero();
+
+  let position;
+
+  if(generatorRole!=="all"){
+    position=Number(generatorRole);
+  }else{
+    position=generatorMode==="smart"
+      ?random(selectedHero.roles)
+      :random([1,2,3,4,5]);
+  }
+
+  let pools;
+
+  if(generatorMode==="smart"){
+    pools=getSmartPools(selectedHero.id,position);
+  }else if(generatorMode==="experiment"){
+    pools=[
+      BOOTS,
+      random([ATTACK,MAGIC,TANK]),
+      random([SUPPORT,UTILITY,ATTACK]),
+      DEFENSE,
+      random([MAGIC,ATTACK,TANK]),
+      CHAOS_ITEMS.filter(x=>!BOOTS.includes(x))
+    ];
+  }else{
+    pools=Array.from({length:6},()=>CHAOS_ITEMS);
+  }
+
+  const result=new Array(6);
+  const used=new Set();
+
+  for(const index of lockedSlots){
+    if(randomBuild.items[index]){
+      result[index]=randomBuild.items[index];
+      used.add(result[index]);
+    }
+  }
+
+  for(let i=0;i<6;i++){
+    if(result[i])continue;
+
+    let pool=pools[i].filter(x=>!used.has(x));
+
+    if(generatorMode!=="chaos"){
+      const hasBoots=[...used].some(x=>BOOTS.includes(x));
+
+      if(hasBoots){
+        pool=pool.filter(x=>!BOOTS.includes(x));
+      }
+    }
+
+    if(!pool.length){
+      pool=CHAOS_ITEMS.filter(x=>{
+        return !used.has(x)&&(
+          generatorMode==="chaos"||!BOOTS.includes(x)
+        );
+      });
+    }
+
+    const picked=random(pool);
+    result[i]=picked;
+    used.add(picked);
+  }
+
+  return {
+    hero:selectedHero.id,
+    role:position,
+    items:result,
+    mode:generatorMode
+  };
+}
+
+function randomBuildHTML(){
+  const h=hero(randomBuild.hero);
+
+  return `
+    <div class="random-layout ${rolling?"rolling":""}">
+      <div class="random-hero ${heroLocked?"locked":""}"
+        style="--hero-color:${h.color}">
+
+        ${heroPicture(h.id)}
+
+        <button class="icon-btn ${heroLocked?"active":""}"
+          data-lock-hero
+          ${rolling?"disabled":""}
+          aria-label="Закрепить героя">
+          ${icon(heroLocked?"lock":"lock-open")}
+        </button>
+
+        <div class="random-hero-info">
+          <span class="tag purple">
+            ${icon(ROLES[randomBuild.role][1])}
+            ${randomBuild.role} · ${roleName(randomBuild.role)}
+          </span>
+
+          <h2>${h.name}</h2>
+
+          <div class="flex g8">
+            <span class="tag ${randomBuild.mode==="chaos"?"red":"green"}">
+              ${MODES[randomBuild.mode].title}
+            </span>
+
+            ${heroLocked?`
+              <span class="tag">${icon("lock")}Закреплён</span>
+            `:""}
+          </div>
+        </div>
+      </div>
+
+      <div class="random-main">
+
+        <div class="between">
+          <h3>Твои предметы</h3>
+
+          <span class="tag">
+            ${icon("lock")}
+            ${lockedSlots.size} / 6
+          </span>
+        </div>
+
+        <p class="muted mt10" style="font-size:12px">
+          Нажми на предмет, чтобы закрепить его.
+        </p>
+
+        <div class="random-slots">
+          ${randomBuild.items.map((key,i)=>`
+            <button class="random-slot ${lockedSlots.has(i)?"locked":""}"
+              data-lock-slot="${i}"
+              aria-pressed="${lockedSlots.has(i)}"
+              ${rolling?"disabled":""}>
+
+              <span class="slot-index">0${i+1}</span>
+
+              <span class="slot-lock">
+                ${icon(lockedSlots.has(i)?"lock":"lock-open")}
+              </span>
+
+              ${item(key)}
+
+              <strong>${itemName(key)}</strong>
+            </button>
+          `).join("")}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderRandom(){
+  app.innerHTML=`
+    <div class="screen">
+
+      <div class="page-intro">
+        <div class="eyebrow">
+          ${icon("dices")} Random Build Generator
+        </div>
+
+        <h1>Испытай <span>удачу.</span></h1>
+
+        <p>
+          Случайный герой. Шесть предметов. Одна неожиданная стратегия.
+        </p>
+      </div>
+
+      <section class="generator glass">
+
+        <div class="generator-options">
+          <div class="tabs">
+            ${Object.entries(MODES).map(([id,m])=>`
+              <button class="tab ${generatorMode===id?"active":""}"
+                data-mode="${id}">
+                ${icon(m.icon)}${m.title}
+              </button>
+            `).join("")}
+          </div>
+
+          <label class="select-wrap">
+            ${icon("crosshair")}
+
+            <select id="generatorRole" aria-label="Позиция героя">
+              <option value="all">Случайная позиция</option>
+
+              ${Object.entries(ROLES).map(([id,[name]])=>`
+                <option value="${id}">${id} · ${name}</option>
+              `).join("")}
+            </select>
+          </label>
+        </div>
+
+        <div class="mode-description" id="modeDescription">
+          ${MODES[generatorMode].description}
+        </div>
+
+        <div id="randomResult">
+          ${randomBuildHTML()}
+        </div>
+
+        <div class="generator-actions">
+          <button class="btn primary generate-btn" id="generateButton">
+            ${icon("dices")}Сгенерировать сборку
+          </button>
+
+          <button class="btn" id="copyRandom">
+            ${icon("copy")}Копировать
+          </button>
+
+          <button class="btn" id="unlockAll">
+            ${icon("lock-open")}Снять блокировки
+          </button>
+        </div>
+
+        <p class="generator-info">
+          Закреплённые предметы и герой сохраняются при следующей генерации.
+        </p>
+      </section>
+
+      <div class="section-heading between">
+        <div>
+          <h2>История генераций</h2>
+          <p>Последние 10 случайных сборок</p>
+        </div>
+
+        <button class="btn small" id="clearHistory">
+          ${icon("trash-2")}Очистить
+        </button>
+      </div>
+
+      <div class="history-list" id="historyList"></div>
+    </div>
+  `;
+
+  $("#generatorRole").value=generatorRole;
+
+  $("#generatorRole").onchange=e=>{
+    generatorRole=e.target.value;
+  };
+
+  $("#generateButton").onclick=generate;
+  $("#copyRandom").onclick=()=>copyText(randomToText(randomBuild));
+
+  $("#unlockAll").onclick=()=>{
+    if(rolling)return;
+
+    heroLocked=false;
+    lockedSlots.clear();
+
+    updateRandomResult();
+
+    toast("Все блокировки сняты");
+  };
+
+  $("#clearHistory").onclick=()=>{
+    history=[];
+    save("history",history);
+    renderHistory();
+    toast("История очищена");
+  };
+
+  renderHistory();
+  icons();
+}
+
+function updateRandomResult(){
+  if(!$("#randomResult"))return;
+
+  $("#randomResult").innerHTML=randomBuildHTML();
+  icons();
+}
+
+function generate(){
+  if(rolling)return;
+
+  if(
+    generatorMode==="smart"&&
+    heroLocked&&
+    generatorRole!=="all"&&
+    !hero(randomBuild.hero).roles.includes(Number(generatorRole))
+  ){
+    toast("Эта позиция не входит в обычные роли героя. Выбери экспериментальный режим.",true);
+    return;
+  }
+
+  rolling=true;
+
+  const button=$("#generateButton");
+  button.disabled=true;
+  button.innerHTML=icon("loader-circle")+" Генерация...";
+
+  $("#copyRandom").disabled=true;
+  $("#unlockAll").disabled=true;
+  $("#generatorRole").disabled=true;
+
+  $$("[data-mode]").forEach(b=>b.disabled=true);
+
+  let steps=0;
+  const totalSteps=window.matchMedia("(prefers-reduced-motion: reduce)").matches?1:11;
+
+  rollTimer=setInterval(()=>{
+    if(page!=="random"){
+      clearInterval(rollTimer);
+      rolling=false;
+      return;
+    }
+
+    randomBuild=createRandomBuild();
+
+    steps++;
+
+    if(steps>=totalSteps){
+      clearInterval(rollTimer);
+      rolling=false;
+
+      history.unshift({
+        ...randomBuild,
+        items:[...randomBuild.items],
+        time:Date.now()
+      });
+
+      history=history.slice(0,10);
+
+      save("history",history);
+
+      button.disabled=false;
+      button.innerHTML=icon("dices")+" Сгенерировать ещё";
+
+      $("#copyRandom").disabled=false;
+      $("#unlockAll").disabled=false;
+      $("#generatorRole").disabled=false;
+
+      $$("[data-mode]").forEach(b=>b.disabled=false);
+
+      renderHistory();
+      toast("Сборка готова: "+hero(randomBuild.hero).name);
+    }
+
+    updateRandomResult();
+
+  },90);
+}
+
+function randomToText(b){
+  return [
+    "OFFMETA — случайная сборка",
+    "Герой: "+hero(b.hero).name,
+    "Позиция: "+b.role+" — "+roleName(b.role),
+    "Режим: "+MODES[b.mode].title,
+    "",
+    ...b.items.map((x,i)=>`${i+1}. ${itemName(x)}`)
+  ].join("\n");
+}
+
+function renderHistory(){
+  const root=$("#historyList");
+  if(!root)return;
+
+  root.innerHTML=history.length
+    ?history.map((b,i)=>`
+      <div class="history-row glass">
+
+        ${heroPicture(b.hero,"history-hero")}
+
+        <div class="grow">
+          <h3>${hero(b.hero).name}</h3>
+
+          <small>
+            ${b.role} · ${roleName(b.role)}
+            · ${MODES[b.mode].title}
+          </small>
+        </div>
+
+        <div class="history-items">
+          ${itemList(b.items)}
+        </div>
+
+        <div class="flex g8">
+          <button class="icon-btn" data-restore="${i}"
+            aria-label="Вернуть сборку">
+            ${icon("rotate-ccw")}
+          </button>
+
+          <button class="icon-btn" data-copy-history="${i}"
+            aria-label="Скопировать сборку">
+            ${icon("copy")}
+          </button>
+        </div>
+      </div>
+    `).join("")
+    :`
+      <div class="empty glass">
+        ${icon("history")}
+        <h3>Пока нет генераций</h3>
+        <p>Создай первую случайную сборку.</p>
+      </div>
+    `;
+
+  icons();
+}
+
+/* ===========================================
+   ТИРЛИСТ
+=========================================== */
+
+const TIERS=[
+  ["S+","#ff728a"],
+  ["S","#ff9e68"],
+  ["A","#edcb77"],
+  ["B","#92df9b"],
+  ["C","#71badf"],
+  ["D","#ad96fa"]
+];
+
+const DEFAULT_TIERS={
+  "S+":[
+    "axe","puck","oracle","dragon_knight",
+    "templar_assassin","disruptor"
+  ],
+  "S":[
+    "earthshaker","mars","lina","invoker",
+    "windrunner","ursa","lich","rubick"
+  ],
+  "A":[
+    "juggernaut","crystal_maiden","sniper","storm_spirit",
+    "centaur","sand_king","warlock","jakiro",
+    "life_stealer","queenofpain"
+  ],
+  "B":[
+    "antimage","zuus","pudge","witch_doctor",
+    "lion","dazzle","sven","morphling",
+    "tidehunter","void_spirit"
+  ],
+  "C":[
+    "ogre_magi","shadow_shaman","silencer",
+    "nevermore","phantom_assassin","faceless_void",
+    "drow_ranger","mirana"
+  ],
+  "D":[
+    "vengefulspirit","ember_spirit","terrorblade",
+    "enigma","spirit_breaker","doom_bringer"
+  ]
+};
+
+function cloneTiers(source){
+  return Object.fromEntries(
+    TIERS.map(([t])=>[t,[...(source[t]||[])]])
+  );
+}
+
+function validTiers(source){
+  const result={};
+  const seen=new Set();
+
+  for(const [tier] of TIERS){
+    result[tier]=[];
+
+    const list=Array.isArray(source?.[tier])?source[tier]:[];
+
+    for(const id of list){
+      if(HEROES[id]&&!seen.has(id)){
+        result[tier].push(id);
+        seen.add(id);
+      }
+    }
+  }
+
+  for(const id of Object.keys(HEROES)){
+    if(!seen.has(id)){
+      const original=TIERS.find(([t])=>DEFAULT_TIERS[t].includes(id));
+      result[original?.[0]||"B"].push(id);
+    }
+  }
+
+  return result;
+}
+
+let ownTiers=validTiers(load("tiers",DEFAULT_TIERS));
+let customTierMode=load("customTierMode",false);
+
+let draggedHero=null;
+
+function getTiers(){
+  return customTierMode?ownTiers:DEFAULT_TIERS;
+}
+
+function renderTier(){
+  app.innerHTML=`
+    <div class="screen">
+
+      <div class="page-intro">
+        <div class="eyebrow">
+          ${icon("crown")} HERO RANKING
+        </div>
+
+        <h1>Мета <span>героев.</span></h1>
+
+        <p>
+          Изучай редакционный тирлист или создай собственный рейтинг персонажей.
+        </p>
+      </div>
+
+      <div class="tier-summary">
+
+        <div class="tier-stat glass">
+          ${icon("users-round")}
+          <h3>${Object.keys(HEROES).length}</h3>
+          <small>Героев в подборке</small>
+        </div>
+
+        <div class="tier-stat glass">
+          ${icon("crown")}
+          <h3 id="topTierCount">${getTiers()["S+"].length}</h3>
+          <small>Героев в S+</small>
+        </div>
+
+        <div class="tier-stat glass">
+          ${icon("layers-3")}
+          <h3>6</h3>
+          <small>Уровней рейтинга</small>
+        </div>
+
+      </div>
+
+      <div class="notice">
+        ${icon("info")}
+
+        <div>
+          <strong>Редакционный тирлист.</strong>
+          Это демонстрационная субъективная расстановка героев,
+          а не статистика текущего патча.
+          В режиме «Мой тирлист» можно перетаскивать героев
+          или нажимать на них для выбора уровня.
+        </div>
+      </div>
+
+      <div class="toolbar mt24">
+        <div class="tabs">
+          <button class="tab ${!customTierMode?"active":""}"
+            data-tier-mode="default">
+            ${icon("crown")}Редакционный
+          </button>
+
+          <button class="tab ${customTierMode?"active":""}"
+            data-tier-mode="custom">
+            ${icon("pencil")}Мой тирлист
+          </button>
+        </div>
+
+        <div class="flex g8 wrap">
+
+          <button class="btn small" data-export-tier>
+            ${icon("download")}Экспорт
+          </button>
+
+          <button class="btn small" data-tier-reset>
+            ${icon("rotate-ccw")}Сбросить
+          </button>
+
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div id="tierRoleTabs">
+          ${roleTabs(tierRole,"data-tier-role")}
+        </div>
+
+        <span class="tag ${customTierMode?"green":"purple"}">
+          ${icon(customTierMode?"save":"book-open")}
+          ${customTierMode?"Автосохранение":"Просмотр"}
+        </span>
+      </div>
+
+      <div class="tier-board glass" id="tierBoard"></div>
+
+    </div>
+  `;
+
+  updateTierBoard();
+}
+
+function matchTierHero(id){
+  const h=hero(id);
+
+  const query=tierQuery.toLowerCase().trim();
+
+  return (
+    (tierRole==="all"||h.roles.includes(Number(tierRole)))
+    &&(h.name+" "+h.aliases).toLowerCase().includes(query)
+  );
+}
+
+function updateTierBoard(){
+  const board=$("#tierBoard");
+  if(!board)return;
+
+  const data=getTiers();
+
+  $("#topTierCount").textContent=data["S+"].length;
+
+  board.innerHTML=TIERS.map(([tier,color])=>{
+    const list=data[tier].filter(matchTierHero);
+
+    return `
+      <div class="tier-row" data-tier="${tier}"
+        style="--tier:${color}">
+
+        <div class="tier-label">
+          <strong>${tier}</strong>
+          <small>${list.length} гер.</small>
+        </div>
+
+        <div class="tier-heroes">
+
+          ${list.length
+            ?list.map(id=>`
+              <button class="tier-hero"
+                draggable="${customTierMode}"
+                data-tier-hero="${id}"
+                aria-label="${hero(id).name}, тир ${tier}"
+                title="${hero(id).name}">
+
+                <img src="${heroImage(id)}"
+                  draggable="false"
+                  loading="lazy"
+                  alt="${hero(id).name}"
+                  onerror="this.style.opacity='.1';this.removeAttribute('src')">
+
+                <span>${hero(id).name}</span>
+
+              </button>
+            `).join("")
+            :`
+              <span class="tier-empty">
+                ${customTierMode
+                  ?"Перетащи героя сюда"
+                  :"Нет героев по выбранному фильтру"}
+              </span>
+            `}
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  bindTierDrag();
+  icons();
+}
+
+function bindTierDrag(){
+  if(!customTierMode)return;
+
+  $$(".tier-hero").forEach(node=>{
+    node.addEventListener("dragstart",e=>{
+      draggedHero=node.dataset.tierHero;
+
+      e.dataTransfer.setData("text/plain",draggedHero);
+      e.dataTransfer.effectAllowed="move";
+
+      node.classList.add("dragging");
+    });
+
+    node.addEventListener("dragend",()=>{
+      draggedHero=null;
+      node.classList.remove("dragging");
+
+      $$(".tier-row").forEach(x=>x.classList.remove("dragover"));
+    });
+  });
+
+  $$(".tier-row").forEach(row=>{
+    row.addEventListener("dragover",e=>{
+      e.preventDefault();
+      e.dataTransfer.dropEffect="move";
+      row.classList.add("dragover");
+    });
+
+    row.addEventListener("dragleave",e=>{
+      if(!row.contains(e.relatedTarget)){
+        row.classList.remove("dragover");
+      }
+    });
+
+    row.addEventListener("drop",e=>{
+      e.preventDefault();
+
+      const id=draggedHero||e.dataTransfer.getData("text/plain");
+      const tier=row.dataset.tier;
+
+      row.classList.remove("dragover");
+
+      if(HEROES[id]){
+        moveHero(id,tier);
+      }
+
+      draggedHero=null;
+    });
+  });
+}
+
+function moveHero(id,tier){
+  if(!HEROES[id]||!TIERS.some(([t])=>t===tier))return;
+
+  customTierMode=true;
+
+  for(const [t] of TIERS){
+    ownTiers[t]=ownTiers[t].filter(x=>x!==id);
+  }
+
+  ownTiers[tier].push(id);
+
+  save("tiers",ownTiers);
+  save("customTierMode",true);
+
+  if(modal.open)modal.close();
+
+  renderTier();
+  icons();
+
+  toast(hero(id).name+" перемещён в тир "+tier);
+}
+
+function openTierHero(id){
+  const h=hero(id);
+  if(!h)return;
+
+  currentTierHero=id;
+
+  const current=TIERS.find(([t])=>getTiers()[t].includes(id))?.[0];
+
+  const related=builds.filter(b=>b.hero===id);
+
+  showModal(`
+    <div class="modal-header">
+      <h2>${h.name}</h2>
+
+      <button class="icon-btn" data-close aria-label="Закрыть">
+        ${icon("x")}
+      </button>
+    </div>
+
+    <div class="modal-body">
+
+      <div class="modal-hero">
+        ${heroPicture(id)}
+
+        <div>
+          <div class="eyebrow">Текущая оценка</div>
+
+          <h2 class="mt10">
+            Тир ${current}
+          </h2>
+
+          <div class="flex g8 wrap">
+            ${h.roles.map(r=>`
+              <span class="tag purple">
+                ${r} · ${roleName(r)}
+              </span>
+            `).join("")}
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-section">
+
+        <h3>Выбрать уровень</h3>
+
+        <p class="muted" style="font-size:12px;margin-bottom:15px">
+          Изменение будет сохранено в твоём личном тирлисте.
+        </p>
+
+        <div class="tier-picker">
+          ${TIERS.map(([t,color])=>`
+            <button class="${current===t?"selected":""}"
+              data-move-tier="${t}"
+              style="--tier:${color}">
+              ${t}
+            </button>
+          `).join("")}
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <h3>Сборки героя</h3>
+
+        <div class="flex g12 wrap">
+          ${related.map(b=>`
+            <button class="btn" data-open="${b.id}">
+              ${icon("layers-3")}${b.title}
+            </button>
+          `).join("")}
+
+          <button class="btn primary" data-random-hero="${id}">
+            ${icon("dices")}Случайная сборка
+          </button>
+        </div>
+      </div>
+
+    </div>
+  `);
+}
+
+function exportTier(){
+  const data=getTiers();
+
+  const result=TIERS.map(([tier])=>{
+    return tier+" — "+data[tier].map(id=>hero(id).name).join(", ");
+  }).join("\n\n");
+
+  const content=[
+    "OFFMETA — Dota 2 Tier List",
+    customTierMode?"Личный рейтинг":"Редакционный пример",
+    "",
+    result
+  ].join("\n");
+
+  const blob=new Blob(["\uFEFF"+content],{
+    type:"text/plain;charset=utf-8"
+  });
+
+  const url=URL.createObjectURL(blob);
+
+  const a=document.createElement("a");
+  a.href=url;
+  a.download="offmeta-tierlist.txt";
+  document.body.append(a);
+  a.click();
+  a.remove();
+
+  setTimeout(()=>URL.revokeObjectURL(url),10000);
+
+  toast("Тирлист экспортирован");
+}
+
+function confirmTierReset(){
+  showModal(`
+    <div class="modal-header">
+      <h2>Сбросить тирлист?</h2>
+
+      <button class="icon-btn" data-close>
+        ${icon("x")}
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <p class="muted">
+        Изменения личного рейтинга будут удалены.
+        Герои вернутся к исходной редакционной расстановке.
+      </p>
+
+      <div class="flex g12 mt24 wrap">
+        <button class="btn" data-close>
+          Отменить
+        </button>
+
+        <button class="btn danger" data-confirm-reset>
+          ${icon("rotate-ccw")}Сбросить рейтинг
+        </button>
+      </div>
+    </div>
+  `);
+}
+
+/* ===========================================
+   ОБРАБОТЧИКИ СОБЫТИЙ
+=========================================== */
+
+document.addEventListener("click",e=>{
+  const button=e.target.closest("button");
+  const data=button?.dataset||{};
+
+  if(data.nav!==undefined){
+    go(data.nav);
+    return;
+  }
+
+  if(data.close!==undefined){
+    modal.close();
+    return;
+  }
+
+  if(data.slide!==undefined){
+    slide=Number(data.slide);
+    $("#featuredSlot").innerHTML=featuredHTML();
+    icons();
+    return;
+  }
+
+  if(data.role!==undefined){
+    filters.role=data.role;
+
+    $$("[data-role]").forEach(b=>{
+      b.classList.toggle("active",b.dataset.role===filters.role);
+    });
+
+    updateBuildGrid();
+    return;
+  }
+
+  if(data.favorite!==undefined){
+    toggleFavorite(data.favorite);
+    return;
+  }
+
+  if(data.reset!==undefined){
+    resetFilters();
+    return;
+  }
+
+  if(data.open!==undefined){
+    openBuild(data.open);
+    return;
+  }
+
+  if(data.copyBuild!==undefined){
+    const b=builds.find(x=>x.id===data.copyBuild);
+
+    if(b)copyText(buildToText(b));
+    return;
+  }
+
+  if(data.randomHero!==undefined){
+    const id=data.randomHero;
+
+    heroLocked=true;
+    lockedSlots.clear();
+
+    generatorRole="all";
+    generatorMode="smart";
+
+    randomBuild.hero=id;
+    randomBuild.role=hero(id).roles[0];
+    randomBuild=createRandomBuild();
+
+    go("random");
+
+    toast("Герой закреплён: "+hero(id).name);
+    return;
+  }
+
+  if(data.mode!==undefined){
+    if(rolling)return;
+
+    generatorMode=data.mode;
+
+    $$("[data-mode]").forEach(b=>{
+      b.classList.toggle("active",b.dataset.mode===generatorMode);
+    });
+
+    $("#modeDescription").textContent=MODES[generatorMode].description;
+
+    return;
+  }
+
+  if(data.lockHero!==undefined){
+    if(rolling)return;
+
+    heroLocked=!heroLocked;
+    updateRandomResult();
+
+    toast(heroLocked?"Герой закреплён":"Герой откреплён");
+    return;
+  }
+
+  if(data.lockSlot!==undefined){
+    if(rolling)return;
+
+    const index=Number(data.lockSlot);
+
+    if(lockedSlots.has(index)){
+      lockedSlots.delete(index);
+    }else{
+      lockedSlots.add(index);
+    }
+
+    updateRandomResult();
+    return;
+  }
+
+  if(data.restore!==undefined){
+    if(rolling)return;
+
+    const b=history[Number(data.restore)];
+
+    if(b){
+      randomBuild={
+        ...b,
+        items:[...b.items]
+      };
+
+      heroLocked=false;
+      lockedSlots.clear();
+
+      generatorMode=b.mode;
+      generatorRole="all";
+
+      renderRandom();
+
+      window.scrollTo({
+        top:0,
+        behavior:"smooth"
+      });
+
+      toast("Сборка восстановлена");
+    }
+
+    return;
+  }
+
+  if(data.copyHistory!==undefined){
+    const b=history[Number(data.copyHistory)];
+
+    if(b)copyText(randomToText(b));
+
+    return;
+  }
+
+  if(data.tierMode!==undefined){
+    customTierMode=data.tierMode==="custom";
+
+    save("customTierMode",customTierMode);
+
+    renderTier();
+    icons();
+    return;
+  }
+
+  if(data.tierRole!==undefined){
+    tierRole=data.tierRole;
+
+    $$("[data-tier-role]").forEach(b=>{
+      b.classList.toggle(
+        "active",
+        b.dataset.tierRole===tierRole
+      );
+    });
+
+    updateTierBoard();
+    return;
+  }
+
+  if(data.tierHero!==undefined){
+    openTierHero(data.tierHero);
+    return;
+  }
+
+  if(data.moveTier!==undefined){
+    if(currentTierHero){
+      moveHero(currentTierHero,data.moveTier);
+    }
+
+    return;
+  }
+
+  if(data.exportTier!==undefined){
+    exportTier();
+    return;
+  }
+
+  if(data.tierReset!==undefined){
+    confirmTierReset();
+    return;
+  }
+
+  if(data.confirmReset!==undefined){
+    ownTiers=cloneTiers(DEFAULT_TIERS);
+
+    save("tiers",ownTiers);
+
+    customTierMode=true;
+
+    save("customTierMode",true);
+
+    modal.close();
+
+    renderTier();
+    icons();
+
+    toast("Тирлист восстановлен");
+    return;
+  }
+
+  if(!button){
+    const card=e.target.closest("[data-build]");
+
+    if(card){
+      openBuild(card.dataset.build);
+    }
+  }
+});
+
+$("#favoritesButton").addEventListener("click",()=>{
+  if(rolling){
+    clearInterval(rollTimer);
+    rolling=false;
+  }
+
+  page="builds";
+
+  filters={
+    role:"all",
+    type:"all",
+    difficulty:"all",
+    search:"",
+    favorites:true
+  };
+
+  search.value="";
+
+  renderNavigation();
+  renderBuilds();
+  icons();
+
+  window.scrollTo({
+    top:0,
+    behavior:"smooth"
+  });
+});
+
+search.addEventListener("input",()=>{
+  if(page==="tier"){
+    tierQuery=search.value;
+    updateTierBoard();
+    return;
+  }
+
+  if(page==="random"){
+    if(rolling){
+      clearInterval(rollTimer);
+      rolling=false;
+    }
+
+    page="builds";
+    filters.favorites=false;
+    renderNavigation();
+    renderBuilds();
+  }
+
+  filters.search=search.value;
+  updateBuildGrid();
+});
+
+search.addEventListener("keydown",e=>{
+  if(e.key==="Enter"){
+    const target=page==="tier"
+      ?$("#tierBoard")
+      :$("#catalogHeading");
+
+    if(target){
+      target.scrollIntoView({
+        behavior:"smooth",
+        block:"start"
+      });
+    }
+  }
+});
+
+document.addEventListener("keydown",e=>{
+  if(
+    e.key==="/"&&
+    !modal.open&&
+    !["INPUT","TEXTAREA","SELECT"].includes(document.activeElement.tagName)
+  ){
+    e.preventDefault();
+    search.focus();
+  }
+
+  if(
+    e.key==="Enter"&&
+    document.activeElement.matches("[data-build]")
+  ){
+    openBuild(document.activeElement.dataset.build);
+  }
+
+  if(
+    e.key===" "&&
+    page==="random"&&
+    !modal.open&&
+    !["INPUT","TEXTAREA","SELECT","BUTTON"].includes(document.activeElement.tagName)
+  ){
+    e.preventDefault();
+    generate();
+  }
+});
+
+/* ===========================================
+   3D TILT КАРТОЧЕК
+=========================================== */
+
+const reducedMotion=window.matchMedia(
+  "(prefers-reduced-motion: reduce)"
+).matches;
+
+document.addEventListener("pointermove",e=>{
+  if(e.pointerType==="touch"||reducedMotion)return;
+
+  const card=e.target.closest(".build-card");
+  if(!card)return;
+
+  const rect=card.getBoundingClientRect();
+
+  const x=(e.clientX-rect.left)/rect.width;
+  const y=(e.clientY-rect.top)/rect.height;
+
+  card.style.setProperty("--mx",x*100+"%");
+  card.style.setProperty("--my",y*100+"%");
+
+  card.style.transform=`
+    perspective(1100px)
+    rotateX(${(.5-y)*5}deg)
+    rotateY(${(x-.5)*6}deg)
+    translateY(-5px)
+  `;
+});
+
+document.addEventListener("pointerout",e=>{
+  const card=e.target.closest(".build-card");
+
+  if(card&&!card.contains(e.relatedTarget)){
+    card.style.transform="";
+  }
+});
+
+/* ===========================================
+   ВСПЛЫВАЮЩИЕ ПОДСКАЗКИ ПРЕДМЕТОВ
+=========================================== */
+
+const tooltip=$("#tooltip");
+
+document.addEventListener("pointermove",e=>{
+  if(e.pointerType==="touch")return;
+
+  const target=e.target.closest("[data-item]");
+
+  if(!target){
+    tooltip.style.display="none";
+    return;
+  }
+
+  const key=target.dataset.item;
+  const info=ITEMS[key];
+
+  if(!info)return;
+
+  if(modal.open&&tooltip.parentElement!==modal){
+    modal.append(tooltip);
+  }
+
+  if(!modal.open&&tooltip.parentElement!==document.body){
+    document.body.append(tooltip);
+  }
+
+  tooltip.innerHTML=`
+    <strong>${esc(info[0])}</strong>
+    <small>${esc(info[1])}</small>
+  `;
+
+  tooltip.style.display="block";
+
+  const width=tooltip.offsetWidth;
+  const height=tooltip.offsetHeight;
+
+  let left=Math.min(
+    e.clientX+15,
+    window.innerWidth-width-12
+  );
+
+  let top=e.clientY-height-15;
+
+  if(top<12)top=e.clientY+18;
+
+  if(modal.open){
+    const rect=modal.getBoundingClientRect();
+
+    tooltip.style.position="absolute";
+
+    left=e.clientX-rect.left+12;
+    top=e.clientY-rect.top+modal.scrollTop-height-12;
+
+    left=Math.min(left,modal.clientWidth-width-12);
+
+    if(top<modal.scrollTop){
+      top=e.clientY-rect.top+modal.scrollTop+18;
+    }
+  }else{
+    tooltip.style.position="fixed";
+  }
+
+  tooltip.style.left=Math.max(8,left)+"px";
+  tooltip.style.top=Math.max(8,top)+"px";
+});
+
+modal.addEventListener("close",()=>{
+  tooltip.style.display="none";
+  tooltip.style.position="fixed";
+  document.body.append(tooltip);
+});
+
+window.addEventListener("scroll",()=>{
+  tooltip.style.display="none";
+},{passive:true});
+
+/* ===========================================
+   ФОНОВЫЕ ЧАСТИЦЫ И ПАРАЛЛАКС
+=========================================== */
+
+function createBackground(){
+  const canvas=$("#background");
+  const ctx=canvas.getContext("2d");
+
+  let width=0;
+  let height=0;
+  let particles=[];
+
+  let pointer={
+    x:0,
+    y:0,
+    tx:0,
+    ty:0
+  };
+
+  const colors=[
+    "169,145,255",
+    "96,232,205",
+    "145,178,255",
+    "236,189,118"
+  ];
+
+  function resize(){
+    width=innerWidth;
+    height=innerHeight;
+
+    const ratio=Math.min(devicePixelRatio||1,1.5);
+
+    canvas.width=width*ratio;
+    canvas.height=height*ratio;
+
+    canvas.style.width=width+"px";
+    canvas.style.height=height+"px";
+
+    ctx.setTransform(ratio,0,0,ratio,0,0);
+
+    const count=width<650?35:95;
+
+    particles=Array.from({length:count},()=>({
+      x:Math.random()*width,
+      y:Math.random()*height,
+      radius:Math.random()*1.4+.25,
+      opacity:Math.random()*.35+.1,
+      speed:Math.random()*.15+.025,
+      phase:Math.random()*Math.PI*2,
+      depth:Math.random()*.8+.2,
+      color:random(colors)
+    }));
+  }
+
+  resize();
+
+  window.addEventListener("resize",resize);
+
+  window.addEventListener("pointermove",e=>{
+    pointer.tx=(e.clientX/width-.5)*25;
+    pointer.ty=(e.clientY/height-.5)*25;
+  },{passive:true});
+
+  let previous=0;
+
+  function frame(time){
+    requestAnimationFrame(frame);
+
+    if(document.hidden)return;
+
+    if(time-previous<32)return;
+
+    previous=time;
+
+    ctx.clearRect(0,0,width,height);
+
+    pointer.x+=(pointer.tx-pointer.x)*.04;
+    pointer.y+=(pointer.ty-pointer.y)*.04;
+
+    particles.forEach(p=>{
+      if(!reducedMotion){
+        p.y-=p.speed;
+
+        if(p.y<-10){
+          p.y=height+10;
+          p.x=Math.random()*width;
+        }
+      }
+
+      const x=p.x+(reducedMotion?0:pointer.x*p.depth);
+      const y=p.y+(reducedMotion?0:pointer.y*p.depth);
+
+      const alpha=p.opacity*(
+        reducedMotion?1:
+        .7+Math.sin(time*.0008+p.phase)*.3
+      );
+
+      ctx.beginPath();
+      ctx.arc(x,y,p.radius,0,Math.PI*2);
+      ctx.fillStyle=`rgba(${p.color},${alpha})`;
+      ctx.fill();
+
+      if(p.radius>1.2){
+        const gradient=ctx.createRadialGradient(
+          x,y,0,x,y,9
+        );
+
+        gradient.addColorStop(
+          0,
+          `rgba(${p.color},${alpha*.25})`
+        );
+
+        gradient.addColorStop(
+          1,
+          `rgba(${p.color},0)`
+        );
+
+        ctx.fillStyle=gradient;
+        ctx.fillRect(x-9,y-9,18,18);
+      }
+    });
+  }
+
+  requestAnimationFrame(frame);
+}
+
+/* ===========================================
+   ЗАПУСК
+=========================================== */
+
+renderNavigation();
+renderPage();
+createBackground();
+
+</script>
+
+</body>
+</html>
